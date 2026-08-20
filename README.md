@@ -1,6 +1,6 @@
 # Solver Horarios Escolares
 
-Este repositorio contiene un framework unificado para la ejecución y análisis de algoritmos de optimización metaheurística (como SBOA y ... ) aplicados a Horarios Escolares (STP/HSTP).
+Este repositorio contiene un framework unificado para la ejecución y análisis de algoritmos de optimización metaheurística (como SBOA y DOA ) aplicados a Horarios Escolares (STP/HSTP).
 
 ---
 

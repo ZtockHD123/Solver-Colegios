@@ -1,4 +1,4 @@
-# Solver Horarios Escolares (OII-450-1-2024)
+# Solver Horarios Escolares
 
 Este repositorio contiene un framework unificado para la ejecución y análisis de algoritmos de optimización metaheurística (como SBOA y ... ) aplicados a Horarios Escolares (STP/HSTP).
 

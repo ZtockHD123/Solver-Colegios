@@ -155,7 +155,7 @@ def insertar_experimentos(
     """Inserta experimentos en la base de datos (versión optimizada con batch)."""
     global cantidad, log_resumen, _batch_valores
 
-    # Dominios continuos (sin binarización, ej. HORARIOS_ESCOLARES) dejan
+    # Dominios continuos (sin binarización, ej. H_E) dejan
     # DS_actions en [] a propósito. Si se itera esa lista vacía tal cual,
     # el loop de abajo nunca corre ni una vez y no se inserta NADA — se
     # usa [None] para forzar una sola pasada sin binarización.

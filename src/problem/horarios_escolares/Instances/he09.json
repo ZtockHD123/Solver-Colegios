@@ -1,0 +1,3540 @@
+{
+  "nombre": "he09",
+  "descripcion": "Paso 4/4 (techo): tamaño y currícula EXACTOS de colegio_real (dim=131), disponibilidad holgada.",
+  "dias": [
+    "Lunes",
+    "Martes",
+    "Miércoles",
+    "Jueves",
+    "Viernes"
+  ],
+  "periodos": [
+    {
+      "orden": 1,
+      "tipo": "jefatura",
+      "nombre": "Bloque 0",
+      "duracion_min": 15
+    },
+    {
+      "orden": 2,
+      "tipo": "clase",
+      "nombre": "Bloque 1",
+      "duracion_min": 45
+    },
+    {
+      "orden": 3,
+      "tipo": "clase",
+      "nombre": "Bloque 2",
+      "duracion_min": 45
+    },
+    {
+      "orden": 4,
+      "tipo": "recreo",
+      "nombre": "Recreo 1",
+      "duracion_min": 20
+    },
+    {
+      "orden": 5,
+      "tipo": "clase",
+      "nombre": "Bloque 3",
+      "duracion_min": 45
+    },
+    {
+      "orden": 6,
+      "tipo": "clase",
+      "nombre": "Bloque 4",
+      "duracion_min": 45
+    },
+    {
+      "orden": 7,
+      "tipo": "recreo",
+      "nombre": "Recreo 2",
+      "duracion_min": 15
+    },
+    {
+      "orden": 8,
+      "tipo": "clase",
+      "nombre": "Bloque 5",
+      "duracion_min": 45
+    },
+    {
+      "orden": 9,
+      "tipo": "clase",
+      "nombre": "Bloque 6",
+      "duracion_min": 45
+    },
+    {
+      "orden": 10,
+      "tipo": "clase",
+      "nombre": "Bloque 7",
+      "duracion_min": 45
+    },
+    {
+      "orden": 11,
+      "tipo": "clase",
+      "nombre": "Bloque 8",
+      "duracion_min": 45
+    },
+    {
+      "orden": 12,
+      "tipo": "clase",
+      "nombre": "Bloque 9",
+      "duracion_min": 45
+    },
+    {
+      "orden": 13,
+      "tipo": "clase",
+      "nombre": "Bloque 10",
+      "duracion_min": 45
+    }
+  ],
+  "docentes": [
+    {
+      "nombre": "Alonso Tapia",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1560
+    },
+    {
+      "nombre": "Ana Coronado",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1980
+    },
+    {
+      "nombre": "Andrea Richards",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1260
+    },
+    {
+      "nombre": "Andrés Hernández",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1020
+    },
+    {
+      "nombre": "Camila González",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 2100
+    },
+    {
+      "nombre": "Camilo Aguilera",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 720
+    },
+    {
+      "nombre": "Cristian Ortega",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1800
+    },
+    {
+      "nombre": "Daisy Aguirre",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1920
+    },
+    {
+      "nombre": "Daniela Guzmán",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1860
+    },
+    {
+      "nombre": "Daniella Contreras",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 2520
+    },
+    {
+      "nombre": "Francisco Valdivia",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1800
+    },
+    {
+      "nombre": "Frank Núñez",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 2640
+    },
+    {
+      "nombre": "Joaquín Araya",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 2160
+    },
+    {
+      "nombre": "Jonathan Ibacache",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1800
+    },
+    {
+      "nombre": "Jorge Montenegro",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1860
+    },
+    {
+      "nombre": "Juana Gómez",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 2040
+    },
+    {
+      "nombre": "Lidia Henríquez",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 2160
+    },
+    {
+      "nombre": "Lilitheay Ponce",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1740
+    },
+    {
+      "nombre": "Lucca Bruna",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1800
+    },
+    {
+      "nombre": "Lucía Tapia",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 2280
+    },
+    {
+      "nombre": "Luis Alfaro",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1920
+    },
+    {
+      "nombre": "Marcos Reyes",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1800
+    },
+    {
+      "nombre": "Montserrat Navia",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1680
+    },
+    {
+      "nombre": "Nicolás Astudillo",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1560
+    },
+    {
+      "nombre": "Norman Reyes",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1680
+    },
+    {
+      "nombre": "Ramón Neyra",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 2280
+    },
+    {
+      "nombre": "Raphael Menares",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1320
+    },
+    {
+      "nombre": "Sebastián Valencia",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 2280
+    },
+    {
+      "nombre": "Verónica Briso",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 1680
+    },
+    {
+      "nombre": "Vicente García",
+      "disponibilidad": {
+        "Lunes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Martes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Miércoles": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Jueves": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "Viernes": [
+          2,
+          3,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "jornada_contractual_min": 2160
+    }
+  ],
+  "cursos": [
+    {
+      "codigo": "1MA",
+      "nombre": "1° medio A",
+      "max_bloques_dia": {
+        "Lunes": 9,
+        "Martes": 9,
+        "Miércoles": 9,
+        "Jueves": 9,
+        "Viernes": 6
+      },
+      "requiere_colacion_est": {
+        "Lunes": true,
+        "Martes": true,
+        "Miércoles": true,
+        "Jueves": true,
+        "Viernes": false
+      }
+    },
+    {
+      "codigo": "1MB",
+      "nombre": "1° medio B",
+      "max_bloques_dia": {
+        "Lunes": 9,
+        "Martes": 9,
+        "Miércoles": 9,
+        "Jueves": 9,
+        "Viernes": 6
+      },
+      "requiere_colacion_est": {
+        "Lunes": true,
+        "Martes": true,
+        "Miércoles": true,
+        "Jueves": true,
+        "Viernes": false
+      }
+    },
+    {
+      "codigo": "2MA",
+      "nombre": "2° medio A",
+      "max_bloques_dia": {
+        "Lunes": 9,
+        "Martes": 9,
+        "Miércoles": 9,
+        "Jueves": 9,
+        "Viernes": 6
+      },
+      "requiere_colacion_est": {
+        "Lunes": true,
+        "Martes": true,
+        "Miércoles": true,
+        "Jueves": true,
+        "Viernes": false
+      }
+    },
+    {
+      "codigo": "2MB",
+      "nombre": "2° medio B",
+      "max_bloques_dia": {
+        "Lunes": 9,
+        "Martes": 9,
+        "Miércoles": 9,
+        "Jueves": 9,
+        "Viernes": 6
+      },
+      "requiere_colacion_est": {
+        "Lunes": true,
+        "Martes": true,
+        "Miércoles": true,
+        "Jueves": true,
+        "Viernes": false
+      }
+    },
+    {
+      "codigo": "3MA",
+      "nombre": "3° medio A",
+      "max_bloques_dia": {
+        "Lunes": 9,
+        "Martes": 9,
+        "Miércoles": 9,
+        "Jueves": 9,
+        "Viernes": 6
+      },
+      "requiere_colacion_est": {
+        "Lunes": true,
+        "Martes": true,
+        "Miércoles": true,
+        "Jueves": true,
+        "Viernes": false
+      }
+    },
+    {
+      "codigo": "3MB",
+      "nombre": "3° medio B",
+      "max_bloques_dia": {
+        "Lunes": 9,
+        "Martes": 9,
+        "Miércoles": 9,
+        "Jueves": 9,
+        "Viernes": 6
+      },
+      "requiere_colacion_est": {
+        "Lunes": true,
+        "Martes": true,
+        "Miércoles": true,
+        "Jueves": true,
+        "Viernes": false
+      }
+    },
+    {
+      "codigo": "4MA",
+      "nombre": "4° medio A",
+      "max_bloques_dia": {
+        "Lunes": 9,
+        "Martes": 9,
+        "Miércoles": 9,
+        "Jueves": 9,
+        "Viernes": 6
+      },
+      "requiere_colacion_est": {
+        "Lunes": true,
+        "Martes": true,
+        "Miércoles": true,
+        "Jueves": true,
+        "Viernes": false
+      }
+    },
+    {
+      "codigo": "4MB",
+      "nombre": "4° medio B",
+      "max_bloques_dia": {
+        "Lunes": 9,
+        "Martes": 9,
+        "Miércoles": 9,
+        "Jueves": 9,
+        "Viernes": 6
+      },
+      "requiere_colacion_est": {
+        "Lunes": true,
+        "Martes": true,
+        "Miércoles": true,
+        "Jueves": true,
+        "Viernes": false
+      }
+    }
+  ],
+  "cargas": [
+    {
+      "curso": "1MA",
+      "asignatura": "Biología",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Andrea Richards",
+        "Lilitheay Ponce",
+        "Nicolás Astudillo"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Consejo",
+      "bloques_semanales": 1,
+      "habilitados": [
+        "Daniella Contreras"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Educ. Física",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Cristian Ortega",
+        "Frank Núñez",
+        "Jonathan Ibacache",
+        "Norman Reyes",
+        "Sebastián Valencia"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Filosofía",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Camilo Aguilera",
+        "Daisy Aguirre"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Física",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Raphael Menares"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Historia",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Inglés",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Camila González",
+        "Jorge Montenegro",
+        "Marcos Reyes"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Lenguaje",
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Daniela Guzmán",
+        "Lucca Bruna",
+        "Luis Alfaro"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Matemáticas",
+      "bloques_semanales": 7,
+      "habilitados": [
+        "Andrés Hernández",
+        "Daniella Contreras",
+        "Juana Gómez"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Química",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Joaquín Araya"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Religión",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Ana Coronado",
+        "Verónica Briso"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Tecnología",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Lidia Henríquez"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Biología",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Andrea Richards",
+        "Lilitheay Ponce",
+        "Nicolás Astudillo"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Consejo",
+      "bloques_semanales": 1,
+      "habilitados": [
+        "Sebastián Valencia"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Educ. Física",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Cristian Ortega",
+        "Frank Núñez",
+        "Jonathan Ibacache",
+        "Norman Reyes",
+        "Sebastián Valencia"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Filosofía",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Camilo Aguilera",
+        "Daisy Aguirre"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Física",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Raphael Menares"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Historia",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Inglés",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Camila González",
+        "Jorge Montenegro",
+        "Marcos Reyes"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Lenguaje",
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Daniela Guzmán",
+        "Lucca Bruna",
+        "Luis Alfaro"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Matemáticas",
+      "bloques_semanales": 7,
+      "habilitados": [
+        "Andrés Hernández",
+        "Daniella Contreras",
+        "Juana Gómez"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Química",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Joaquín Araya"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Religión",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Ana Coronado",
+        "Verónica Briso"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Tecnología",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Lidia Henríquez"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Biología",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Andrea Richards",
+        "Lilitheay Ponce",
+        "Nicolás Astudillo"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Consejo",
+      "bloques_semanales": 1,
+      "habilitados": [
+        "Lilitheay Ponce"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Educ. Física",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Cristian Ortega",
+        "Frank Núñez",
+        "Jonathan Ibacache",
+        "Norman Reyes",
+        "Sebastián Valencia"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Filosofía",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Camilo Aguilera",
+        "Daisy Aguirre"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Física",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Raphael Menares"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Historia",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Inglés",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Camila González",
+        "Jorge Montenegro",
+        "Marcos Reyes"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Lenguaje",
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Daniela Guzmán",
+        "Lucca Bruna",
+        "Luis Alfaro"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Matemáticas",
+      "bloques_semanales": 7,
+      "habilitados": [
+        "Andrés Hernández",
+        "Daniella Contreras",
+        "Juana Gómez"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Química",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Joaquín Araya"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Religión",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Ana Coronado",
+        "Verónica Briso"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Tecnología",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Lidia Henríquez"
+      ]
+    },
+    {
+      "curso": "2MB",
+      "asignatura": "Biología",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Andrea Richards",
+        "Lilitheay Ponce",
+        "Nicolás Astudillo"
+      ]
+    },
+    {
+      "curso": "2MB",
+      "asignatura": "Consejo",
+      "bloques_semanales": 1,
+      "habilitados": [
+        "Lidia Henríquez"
+      ]
+    },
+    {
+      "curso": "2MB",
+      "asignatura": "Educ. Física",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Cristian Ortega",
+        "Frank Núñez",
+        "Jonathan Ibacache",
+        "Norman Reyes",
+        "Sebastián Valencia"
+      ]
+    },
+    {
+      "curso": "2MB",
+      "asignatura": "Filosofía",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Camilo Aguilera",
+        "Daisy Aguirre"
+      ]
+    },
+    {
+      "curso": "2MB",
+      "asignatura": "Física",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Raphael Menares"
+      ]
+    },
+    {
+      "curso": "2MB",
+      "asignatura": "Historia",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
+    },
+    {
+      "curso": "2MB",
+      "asignatura": "Inglés",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Camila González",
+        "Jorge Montenegro",
+        "Marcos Reyes"
+      ]
+    },
+    {
+      "curso": "2MB",
+      "asignatura": "Lenguaje",
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Daniela Guzmán",
+        "Lucca Bruna",
+        "Luis Alfaro"
+      ]
+    },
+    {
+      "curso": "2MB",
+      "asignatura": "Matemáticas",
+      "bloques_semanales": 7,
+      "habilitados": [
+        "Andrés Hernández",
+        "Daniella Contreras",
+        "Juana Gómez"
+      ]
+    },
+    {
+      "curso": "2MB",
+      "asignatura": "Química",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Joaquín Araya"
+      ]
+    },
+    {
+      "curso": "2MB",
+      "asignatura": "Religión",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Ana Coronado",
+        "Verónica Briso"
+      ]
+    },
+    {
+      "curso": "2MB",
+      "asignatura": "Tecnología",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Lidia Henríquez"
+      ]
+    },
+    {
+      "curso": "3MA",
+      "asignatura": "Consejo",
+      "bloques_semanales": 1,
+      "habilitados": [
+        "Joaquín Araya"
+      ]
+    },
+    {
+      "curso": "3MA",
+      "asignatura": "Cs. para Ciudadanía",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Andrea Richards",
+        "Joaquín Araya",
+        "Lilitheay Ponce",
+        "Nicolás Astudillo"
+      ]
+    },
+    {
+      "curso": "3MA",
+      "asignatura": "Educ. Ciudadana",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
+    },
+    {
+      "curso": "3MA",
+      "asignatura": "Educ. Física",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Cristian Ortega",
+        "Frank Núñez",
+        "Jonathan Ibacache",
+        "Norman Reyes",
+        "Sebastián Valencia"
+      ]
+    },
+    {
+      "curso": "3MA",
+      "asignatura": "Filosofía",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Camilo Aguilera",
+        "Daisy Aguirre"
+      ]
+    },
+    {
+      "curso": "3MA",
+      "asignatura": "Historia",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
+    },
+    {
+      "curso": "3MA",
+      "asignatura": "Inglés",
+      "bloques_semanales": 3,
+      "habilitados": [
+        "Camila González",
+        "Jorge Montenegro",
+        "Marcos Reyes"
+      ]
+    },
+    {
+      "curso": "3MA",
+      "asignatura": "Lenguaje",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Daniela Guzmán",
+        "Lucca Bruna",
+        "Luis Alfaro"
+      ]
+    },
+    {
+      "curso": "3MA",
+      "asignatura": "Matemáticas",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Andrés Hernández",
+        "Daniella Contreras",
+        "Juana Gómez"
+      ]
+    },
+    {
+      "curso": "3MA",
+      "asignatura": "Religión",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Ana Coronado",
+        "Verónica Briso"
+      ]
+    },
+    {
+      "curso": "3MB",
+      "asignatura": "Consejo",
+      "bloques_semanales": 1,
+      "habilitados": [
+        "Raphael Menares"
+      ]
+    },
+    {
+      "curso": "3MB",
+      "asignatura": "Cs. para Ciudadanía",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Andrea Richards",
+        "Joaquín Araya",
+        "Lilitheay Ponce",
+        "Nicolás Astudillo"
+      ]
+    },
+    {
+      "curso": "3MB",
+      "asignatura": "Educ. Ciudadana",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
+    },
+    {
+      "curso": "3MB",
+      "asignatura": "Educ. Física",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Cristian Ortega",
+        "Frank Núñez",
+        "Jonathan Ibacache",
+        "Norman Reyes",
+        "Sebastián Valencia"
+      ]
+    },
+    {
+      "curso": "3MB",
+      "asignatura": "Filosofía",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Camilo Aguilera",
+        "Daisy Aguirre"
+      ]
+    },
+    {
+      "curso": "3MB",
+      "asignatura": "Historia",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
+    },
+    {
+      "curso": "3MB",
+      "asignatura": "Inglés",
+      "bloques_semanales": 3,
+      "habilitados": [
+        "Camila González",
+        "Jorge Montenegro",
+        "Marcos Reyes"
+      ]
+    },
+    {
+      "curso": "3MB",
+      "asignatura": "Lenguaje",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Daniela Guzmán",
+        "Lucca Bruna",
+        "Luis Alfaro"
+      ]
+    },
+    {
+      "curso": "3MB",
+      "asignatura": "Matemáticas",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Andrés Hernández",
+        "Daniella Contreras",
+        "Juana Gómez"
+      ]
+    },
+    {
+      "curso": "3MB",
+      "asignatura": "Religión",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Ana Coronado",
+        "Verónica Briso"
+      ]
+    },
+    {
+      "curso": "4MA",
+      "asignatura": "Consejo",
+      "bloques_semanales": 1,
+      "habilitados": [
+        "Camila González"
+      ]
+    },
+    {
+      "curso": "4MA",
+      "asignatura": "Cs. para Ciudadanía",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Andrea Richards",
+        "Joaquín Araya",
+        "Lilitheay Ponce",
+        "Nicolás Astudillo"
+      ]
+    },
+    {
+      "curso": "4MA",
+      "asignatura": "Educ. Ciudadana",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
+    },
+    {
+      "curso": "4MA",
+      "asignatura": "Educ. Física",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Cristian Ortega",
+        "Frank Núñez",
+        "Jonathan Ibacache",
+        "Norman Reyes",
+        "Sebastián Valencia"
+      ]
+    },
+    {
+      "curso": "4MA",
+      "asignatura": "Filosofía",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Camilo Aguilera",
+        "Daisy Aguirre"
+      ]
+    },
+    {
+      "curso": "4MA",
+      "asignatura": "Historia",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
+    },
+    {
+      "curso": "4MA",
+      "asignatura": "Inglés",
+      "bloques_semanales": 3,
+      "habilitados": [
+        "Camila González",
+        "Jorge Montenegro",
+        "Marcos Reyes"
+      ]
+    },
+    {
+      "curso": "4MA",
+      "asignatura": "Lenguaje",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Daniela Guzmán",
+        "Lucca Bruna",
+        "Luis Alfaro"
+      ]
+    },
+    {
+      "curso": "4MA",
+      "asignatura": "Matemáticas",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Andrés Hernández",
+        "Daniella Contreras",
+        "Juana Gómez"
+      ]
+    },
+    {
+      "curso": "4MA",
+      "asignatura": "Religión",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Ana Coronado",
+        "Verónica Briso"
+      ]
+    },
+    {
+      "curso": "4MB",
+      "asignatura": "Consejo",
+      "bloques_semanales": 1,
+      "habilitados": [
+        "Ramón Neyra"
+      ]
+    },
+    {
+      "curso": "4MB",
+      "asignatura": "Cs. para Ciudadanía",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Andrea Richards",
+        "Joaquín Araya",
+        "Lilitheay Ponce",
+        "Nicolás Astudillo"
+      ]
+    },
+    {
+      "curso": "4MB",
+      "asignatura": "Educ. Ciudadana",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
+    },
+    {
+      "curso": "4MB",
+      "asignatura": "Educ. Física",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Cristian Ortega",
+        "Frank Núñez",
+        "Jonathan Ibacache",
+        "Norman Reyes",
+        "Sebastián Valencia"
+      ]
+    },
+    {
+      "curso": "4MB",
+      "asignatura": "Filosofía",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Camilo Aguilera",
+        "Daisy Aguirre"
+      ]
+    },
+    {
+      "curso": "4MB",
+      "asignatura": "Historia",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
+    },
+    {
+      "curso": "4MB",
+      "asignatura": "Inglés",
+      "bloques_semanales": 3,
+      "habilitados": [
+        "Camila González",
+        "Jorge Montenegro",
+        "Marcos Reyes"
+      ]
+    },
+    {
+      "curso": "4MB",
+      "asignatura": "Lenguaje",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Daniela Guzmán",
+        "Lucca Bruna",
+        "Luis Alfaro"
+      ]
+    },
+    {
+      "curso": "4MB",
+      "asignatura": "Matemáticas",
+      "bloques_semanales": 4,
+      "habilitados": [
+        "Andrés Hernández",
+        "Daniella Contreras",
+        "Juana Gómez"
+      ]
+    },
+    {
+      "curso": "4MB",
+      "asignatura": "Religión",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Ana Coronado",
+        "Verónica Briso"
+      ]
+    }
+  ],
+  "jefatura": {
+    "1MA": "Daniella Contreras",
+    "1MB": "Sebastián Valencia",
+    "2MA": "Vicente García",
+    "2MB": "Lidia Henríquez",
+    "3MA": "Joaquín Araya",
+    "3MB": "Raphael Menares",
+    "4MA": "Camila González",
+    "4MB": "Ramón Neyra"
+  },
+  "ofertas_no_regulares": [
+    {
+      "agrupamiento": "1MA",
+      "grupo_simultaneidad": "1MA",
+      "modalidad": "Optativa",
+      "cursos": [
+        "1MA"
+      ],
+      "asignatura": "Optativa - Artes",
+      "seccion": "Sección 1",
+      "docente": "Lucía Tapia",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "1MA",
+      "grupo_simultaneidad": "1MA",
+      "modalidad": "Optativa",
+      "cursos": [
+        "1MA"
+      ],
+      "asignatura": "Optativa - Música",
+      "seccion": "Sección 1",
+      "docente": "Montserrat Navia",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "1MA-1MB",
+      "grupo_simultaneidad": "1MA-1MB-G1",
+      "modalidad": "Electiva",
+      "cursos": [
+        "1MA",
+        "1MB"
+      ],
+      "asignatura": "Minor - G1 - Micrografía ",
+      "seccion": "Sección 1",
+      "docente": "Andrea Richards",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "1MA-1MB",
+      "grupo_simultaneidad": "1MA-1MB-G2",
+      "modalidad": "Electiva",
+      "cursos": [
+        "1MA",
+        "1MB"
+      ],
+      "asignatura": "Minor - G2 - Drama Time",
+      "seccion": "Sección 1",
+      "docente": "Marcos Reyes",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "1MA-1MB",
+      "grupo_simultaneidad": "1MA-1MB-G3",
+      "modalidad": "Electiva",
+      "cursos": [
+        "1MA",
+        "1MB"
+      ],
+      "asignatura": "Minor - G3 - América siglo XIX",
+      "seccion": "Sección 1",
+      "docente": "Vicente García",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "1MB",
+      "grupo_simultaneidad": "1MB",
+      "modalidad": "Optativa",
+      "cursos": [
+        "1MB"
+      ],
+      "asignatura": "Optativa - Artes",
+      "seccion": "Sección 1",
+      "docente": "Lucía Tapia",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "1MB",
+      "grupo_simultaneidad": "1MB",
+      "modalidad": "Optativa",
+      "cursos": [
+        "1MB"
+      ],
+      "asignatura": "Optativa - Música",
+      "seccion": "Sección 1",
+      "docente": "Montserrat Navia",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "2MA",
+      "grupo_simultaneidad": "2MA",
+      "modalidad": "Optativa",
+      "cursos": [
+        "2MA"
+      ],
+      "asignatura": "Optativa - Artes",
+      "seccion": "(en blanco)",
+      "docente": "Lucía Tapia",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "2MA",
+      "grupo_simultaneidad": "2MA",
+      "modalidad": "Optativa",
+      "cursos": [
+        "2MA"
+      ],
+      "asignatura": "Optativa - Música",
+      "seccion": "(en blanco)",
+      "docente": "Alonso Tapia",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "2MA-2MB",
+      "grupo_simultaneidad": "2MA-2MB-G1",
+      "modalidad": "Electiva",
+      "cursos": [
+        "2MA",
+        "2MB"
+      ],
+      "asignatura": "Minor - G1 - Ecogestores químicos",
+      "seccion": "(en blanco)",
+      "docente": "Joaquín Araya",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "2MA-2MB",
+      "grupo_simultaneidad": "2MA-2MB-G2",
+      "modalidad": "Electiva",
+      "cursos": [
+        "2MA",
+        "2MB"
+      ],
+      "asignatura": "Minor - G2 - Cultura, poder y sociedad",
+      "seccion": "(en blanco)",
+      "docente": "Vicente García",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "2MA-2MB",
+      "grupo_simultaneidad": "2MA-2MB-G3",
+      "modalidad": "Electiva",
+      "cursos": [
+        "2MA",
+        "2MB"
+      ],
+      "asignatura": "Minor - G3 - Teatro y artes escénicas",
+      "seccion": "(en blanco)",
+      "docente": "Lucca Bruna",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "2MB",
+      "grupo_simultaneidad": "2MB",
+      "modalidad": "Optativa",
+      "cursos": [
+        "2MB"
+      ],
+      "asignatura": "Optativa - Artes",
+      "seccion": "(en blanco)",
+      "docente": "Lucía Tapia",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "2MB",
+      "grupo_simultaneidad": "2MB",
+      "modalidad": "Optativa",
+      "cursos": [
+        "2MB"
+      ],
+      "asignatura": "Optativa - Música",
+      "seccion": "(en blanco)",
+      "docente": "Alonso Tapia",
+      "bloques_semanales": 2
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G1",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G1 - Biología Celular y Molecular",
+      "seccion": "(en blanco)",
+      "docente": "Lilitheay Ponce",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G1",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G1 - Cs. del ejercicio físico y salud",
+      "seccion": "Sección 1",
+      "docente": "Sebastián Valencia",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G1",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G1 - Cs. del ejercicio físico y salud",
+      "seccion": "Sección 2",
+      "docente": "Norman Reyes",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G1",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G1 - Economía y  sociedad",
+      "seccion": "(en blanco)",
+      "docente": "Ramón Neyra",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G1",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G1 - Geometría 3D",
+      "seccion": "(en blanco)",
+      "docente": "Daniella Contreras",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G1",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G1 - Taller literatura",
+      "seccion": "(en blanco)",
+      "docente": "Daniela Guzmán",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G2",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G2 - Biología de ecosistemas",
+      "seccion": "(en blanco)",
+      "docente": "Lilitheay Ponce",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G2",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G2 - Derivadas e integrales",
+      "seccion": "(en blanco)",
+      "docente": "Andrés Hernández",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G2",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G2 - Interpretación musical",
+      "seccion": "(en blanco)",
+      "docente": "Alonso Tapia",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G2",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G2 - Participación y argumentación en democracia",
+      "seccion": "(en blanco)",
+      "docente": "Daniela Guzmán",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G2",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G2 - Seminario de filosofía",
+      "seccion": "(en blanco)",
+      "docente": "Daisy Aguirre",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G3",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G3 - Comprensión histórica del presente",
+      "seccion": "(en blanco)",
+      "docente": "Francisco Valdivia",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G3",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G3 - Diseño y arquitectura",
+      "seccion": "(en blanco)",
+      "docente": "Lucía Tapia",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G3",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G3 - Filosofía Política",
+      "seccion": "Sección 1",
+      "docente": "Camilo Aguilera",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G3",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G3 - Filosofía Política",
+      "seccion": "Sección 2",
+      "docente": "Daisy Aguirre",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G3",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G3 - Física",
+      "seccion": "(en blanco)",
+      "docente": "Raphael Menares",
+      "bloques_semanales": 6
+    },
+    {
+      "agrupamiento": "3M-4M",
+      "grupo_simultaneidad": "3M-4M-G3",
+      "modalidad": "Plan diferenciado",
+      "cursos": [
+        "3MA",
+        "3MB",
+        "4MA",
+        "4MB"
+      ],
+      "asignatura": "Plan diferenciado G3 - Química",
+      "seccion": "(en blanco)",
+      "docente": "Joaquín Araya",
+      "bloques_semanales": 6
+    }
+  ],
+  "theta_colacion_doc_min": 300,
+  "duracion_colacion_doc_min": 45,
+  "periodos_colacion_doc": [
+    2,
+    3,
+    5,
+    6,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13
+  ],
+  "periodos_colacion_est": [
+    7,
+    8
+  ],
+  "jornada_max_legal_min": 2640,
+  "psi_proporcion_lectiva": 0.65,
+  "max_permanencia_diaria_min": 600,
+  "recreo_min_por_hora_pedagogica": 4,
+  "minutos_hora_pedagogica": 45,
+  "asignaturas_alta_carga": [],
+  "periodos_manana": [],
+  "dias_min_por_bloques": {
+    "2": 2,
+    "3": 2,
+    "4": 3,
+    "5": 3
+  },
+  "min_run_preferido": 1,
+  "max_run_preferido": 2,
+  "no_lectivo_min_preferido": 90
+}

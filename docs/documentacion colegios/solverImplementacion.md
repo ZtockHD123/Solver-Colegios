@@ -1,6 +1,6 @@
 # Implementación del Solver — Horarios Escolares
 
-Documento de referencia técnica del dominio `HORARIOS_ESCOLARES`, implementado
+Documento de referencia técnica del dominio `H_E`, implementado
 en `src/problem/horarios_escolares/` y conectado al framework en
 `src/solver/domain_managers/horarios_escolares.py`. Describe la arquitectura,
 el mapeo completo de las 31 restricciones del modelo a código, las
@@ -457,7 +457,7 @@ corrida.
 `src/solver/domain_managers/horarios_escolares.py` registra el dominio
 igual que SCP/KP:
 
-- `DOMAIN_TYPE = "HORARIOS_ESCOLARES"`, `CONFIG_KEY = "horarios_escolares"`.
+- `DOMAIN_TYPE = "H_E"`, `CONFIG_KEY = "horarios_escolares"`.
 - `HorariosEscolaresDomainManager(BaseDomainManager)`: `dim`/`lb`/`ub` desde
   `decoder.dimension()`; `evaluate()`/`fo()` decodifican y devuelven el
   fitness; `mejor_grilla_encontrada()` guarda la mejor solución **factible**

@@ -52,7 +52,7 @@ def test_ds_actions_vacio_igual_inserta_un_experimento_por_combinacion(poblar_db
         num_experimentos=1,
         iteraciones=100,
         poblacion=20,
-        problemaActual="HORARIOS_ESCOLARES",
+        problemaActual="H_E",
     )
 
     assert p.cantidad == 1, "DS_actions vacío no debería producir 0 experimentos"
@@ -73,7 +73,7 @@ def test_ds_actions_con_valores_mantiene_comportamiento_previo(poblar_db_modulo)
         num_experimentos=1,
         iteraciones=100,
         poblacion=20,
-        problemaActual="HORARIOS_ESCOLARES",
+        problemaActual="H_E",
     )
 
     assert p.cantidad == 2  # una fila por cada binarización

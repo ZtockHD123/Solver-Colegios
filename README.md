@@ -6,7 +6,7 @@ Este repositorio contiene un framework unificado para la ejecución y análisis 
 
 ## Dominio: Horarios Escolares
 
-Además de los dominios de benchmark clásicos, el framework incluye un dominio propio de **programación de horarios escolares** (`HORARIOS_ESCOLARES`), que arma la grilla semanal de un colegio (qué docente dicta qué asignatura, en qué curso y bloque) respetando las restricciones legales, curriculares y de jornada laboral docente del modelo, y optimizando la permanencia física semanal como función objetivo.
+Además de los dominios de benchmark clásicos, el framework incluye un dominio propio de **programación de horarios escolares** (`H_E`), que arma la grilla semanal de un colegio (qué docente dicta qué asignatura, en qué curso y bloque) respetando las restricciones legales, curriculares y de jornada laboral docente del modelo, y optimizando la permanencia física semanal como función objetivo.
 
 - **Código**: `src/problem/horarios_escolares/` (modelo de datos, construcción por matching + Dsatur, decodificador, auditor de restricciones, vistas/exportes) + `src/solver/domain_managers/horarios_escolares.py` (integración al framework).
 - **Documentación técnica completa** (arquitectura, mapeo de las 31 restricciones del modelo a código, limitaciones conocidas, cómo correr y verificar): [`docs/documentacion colegios/solverImplementacion.md`](docs/documentacion%20colegios/solverImplementacion.md).

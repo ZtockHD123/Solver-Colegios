@@ -3,7 +3,7 @@ Familia "HE" (Horarios Escolares) — instancias fáciles de referencia
 =======================================================================
 Igual que las familias clásicas de SCP/KP (ej. scp41..scp49: mismo tipo de
 problema, tamaño creciente), esta familia define varias instancias del
-dominio ``HORARIOS_ESCOLARES`` que TOCAN las restricciones "duras" básicas
+dominio ``H_E`` que TOCAN las restricciones "duras" básicas
 (RLE, RCP.01, RJE, RLD.03/04) construidas deliberadamente con margen
 generoso — disponibilidad amplia, topes diarios por sobre la demanda real,
 sin dos docentes compitiendo fuerte por el mismo bloque — para que la
@@ -17,7 +17,9 @@ decisiones es bajo.
 No incluyen Optativas/Electivas/Plan Diferenciado (RCP.03-05) ni jefatura
 (RLE.08) — el decodificador SÍ las soporta (ver ``colegio_real.json`` para
 un ejemplo real con las tres modalidades), simplemente esta familia
-sintética no las ejercita; agregarlas sería una instancia he06+ nueva.
+sintética no las ejercita; para eso ver ``familia_progresiva.py``
+(he06..he09), que sube tamaño y restricciones de a un escalón hasta
+igualar el tamaño de ``colegio_real.json``.
 
 Uso:
     python -m problem.horarios_escolares.familia_facil

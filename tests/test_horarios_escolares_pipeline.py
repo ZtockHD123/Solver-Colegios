@@ -1,5 +1,5 @@
 """
-Test de integración: HORARIOS_ESCOLARES a través del Domain Registry + BD
+Test de integración: H_E (Horarios Escolares) a través del Domain Registry + BD
 ============================================================================
 A diferencia de ``test_horarios_escolares_domain.py`` (que usa el dominio de
 forma standalone), este test corre el camino REAL que usa ``main.py`` en
@@ -45,7 +45,7 @@ def test_dominio_queda_registrado():
     from solver.domain_managers.registry import get as get_domain
 
     ensure_registered()
-    entry = get_domain("HORARIOS_ESCOLARES")
+    entry = get_domain("H_E")
     assert entry.config_key == "horarios_escolares"
     assert entry.insert_instances is not None
     assert entry.execute_experiment is not None
@@ -62,7 +62,7 @@ def test_analysis_meta_tiene_todas_las_claves_que_pide_scripts_analisis():
     from solver.domain_managers.registry import get as get_domain
 
     ensure_registered()
-    meta = get_domain("HORARIOS_ESCOLARES").analysis_meta
+    meta = get_domain("H_E").analysis_meta
 
     for clave in ("sub", "inst_key", "uses_bin", "title_prefix", "obtenerArchivos_kwargs"):
         assert clave in meta, f"analysis_meta le falta '{clave}'"

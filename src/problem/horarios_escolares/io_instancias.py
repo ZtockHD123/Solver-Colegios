@@ -1,7 +1,7 @@
 """
 Serialización de instancias (Instancia <-> JSON)
 ===================================================
-Formato de archivo de instancia para el dominio ``HORARIOS_ESCOLARES``,
+Formato de archivo de instancia para el dominio ``H_E``,
 análogo en propósito al formato OR-Library de las instancias ``scpNN.txt``
 que usaban los dominios SCP/USCP de este mismo framework — pero en JSON,
 porque nuestros "conjuntos" son heterogéneos (docentes, cursos, periodos,

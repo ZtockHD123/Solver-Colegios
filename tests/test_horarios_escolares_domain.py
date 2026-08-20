@@ -156,4 +156,4 @@ class TestDomainManagerContrato:
     def test_label_y_domain_type(self, instancia):
         domain = HorariosEscolaresDomainManager(instancia, pop_size=3)
         assert domain.label == "horarios_escolares"
-        assert domain.domain_type == "HORARIOS_ESCOLARES"
+        assert domain.domain_type == "H_E"

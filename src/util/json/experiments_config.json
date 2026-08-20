@@ -17,13 +17,13 @@
     "experimentos": {
         "modo_terminacion": "iter",
         "max_fe": null,
-        "HORARIOS_ESCOLARES": {
+        "H_E": {
             "iteraciones": 100,
             "poblacion": 20,
             "num_experimentos": 1
         }
     },
     "instancias": {
-        "HORARIOS_ESCOLARES": ["he03"]
+        "H_E": ["he09","colegio_real"]
     }
 }

@@ -41,7 +41,7 @@ from problem.horarios_escolares.instancia import Instancia
 from problem.horarios_escolares.io_instancias import cargar_instancia_json, listar_instancias, resumen
 from solver.domain_managers.base_domain import BaseDomainManager
 
-DOMAIN_TYPE = "HORARIOS_ESCOLARES"
+DOMAIN_TYPE = "H_E"
 CONFIG_KEY = "horarios_escolares"
 
 

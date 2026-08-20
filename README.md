@@ -1,6 +1,6 @@
-# Framework de Optimización Metaheurística (OII-450-1-2024)
+# Solver Horarios Escolares (OII-450-1-2024)
 
-Este repositorio contiene un framework unificado para la ejecución y análisis de algoritmos de optimización metaheurística (como PSO, GWO, WOA, SBOA, etc.) aplicados a diferentes dominios de problemas (Benchmark CEC2017, Set Covering Problem - SCP, Unicost Set Covering Problem - USCP, y Horarios Escolares).
+Este repositorio contiene un framework unificado para la ejecución y análisis de algoritmos de optimización metaheurística (como SBOA y ... ) aplicados a Horarios Escolares (STP/HSTP).
 
 ---
 

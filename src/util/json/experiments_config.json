@@ -1,0 +1,29 @@
+{
+    "_comentarios": {
+        "mhs": "Lista de metaheurísticas que se van a procesar.",
+        "DS_actions": "Lista de acciones de binarización de la población (si el dominio es binario).",
+        "experimentos": "Parámetros globales de iteraciones/población.",
+        "modo_terminacion": "Criterio de término global: iter, fe o both.",
+        "max_fe": "Límite global opcional de Function Evaluations (null para desactivar).",
+        "instancias": "Identificadores de las instancias del/los problema(s) que se van a procesar, por config_key de dominio.",
+        "dimensiones": "Mapea cada instancia a las dimensiones que utiliza (dominios continuos)."
+    },
+    "mhs": [
+        "SBOA"
+    ],
+    "DS_actions": [],
+    "horarios_escolares": true,
+    "dimensiones": {},
+    "experimentos": {
+        "modo_terminacion": "iter",
+        "max_fe": null,
+        "HORARIOS_ESCOLARES": {
+            "iteraciones": 100,
+            "poblacion": 20,
+            "num_experimentos": 1
+        }
+    },
+    "instancias": {
+        "HORARIOS_ESCOLARES": ["he03"]
+    }
+}

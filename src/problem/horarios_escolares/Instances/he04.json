@@ -1,0 +1,536 @@
+{
+  "nombre": "he04",
+  "descripcion": "3 cursos, 5 docentes, 6 asignaturas por curso — tamaño medio, mismo margen holgado.",
+  "dias": [
+    "Lunes",
+    "Martes",
+    "Miércoles",
+    "Jueves",
+    "Viernes"
+  ],
+  "periodos": [
+    {
+      "orden": 1,
+      "tipo": "clase",
+      "nombre": "Bloque 1",
+      "duracion_min": 45
+    },
+    {
+      "orden": 2,
+      "tipo": "clase",
+      "nombre": "Bloque 2",
+      "duracion_min": 45
+    },
+    {
+      "orden": 3,
+      "tipo": "recreo",
+      "nombre": "Recreo 3",
+      "duracion_min": 20
+    },
+    {
+      "orden": 4,
+      "tipo": "clase",
+      "nombre": "Bloque 4",
+      "duracion_min": 45
+    },
+    {
+      "orden": 5,
+      "tipo": "clase",
+      "nombre": "Bloque 5",
+      "duracion_min": 45
+    },
+    {
+      "orden": 6,
+      "tipo": "clase",
+      "nombre": "Bloque 6",
+      "duracion_min": 45
+    },
+    {
+      "orden": 7,
+      "tipo": "recreo",
+      "nombre": "Recreo 7",
+      "duracion_min": 20
+    },
+    {
+      "orden": 8,
+      "tipo": "clase",
+      "nombre": "Bloque 8",
+      "duracion_min": 45
+    },
+    {
+      "orden": 9,
+      "tipo": "clase",
+      "nombre": "Bloque 9",
+      "duracion_min": 45
+    }
+  ],
+  "docentes": [
+    {
+      "nombre": "Juan Pérez",
+      "disponibilidad": {
+        "Lunes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Martes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Miércoles": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Jueves": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Viernes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "nombre": "María Soto",
+      "disponibilidad": {
+        "Lunes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Martes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Miércoles": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Jueves": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Viernes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "nombre": "Ana Rivas",
+      "disponibilidad": {
+        "Lunes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Martes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Miércoles": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Jueves": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Viernes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "nombre": "Pedro León",
+      "disponibilidad": {
+        "Lunes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Martes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Miércoles": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Jueves": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Viernes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "nombre": "Daniela Ruiz",
+      "disponibilidad": {
+        "Lunes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Martes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Miércoles": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Jueves": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ],
+        "Viernes": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          8,
+          9
+        ]
+      }
+    }
+  ],
+  "cursos": [
+    {
+      "codigo": "1MA",
+      "nombre": "1° medio A",
+      "max_bloques_dia": {
+        "Lunes": 7,
+        "Martes": 7,
+        "Miércoles": 7,
+        "Jueves": 7,
+        "Viernes": 7
+      },
+      "requiere_colacion_est": {
+        "Lunes": true,
+        "Martes": true,
+        "Miércoles": true,
+        "Jueves": true,
+        "Viernes": true
+      }
+    },
+    {
+      "codigo": "1MB",
+      "nombre": "1° medio B",
+      "max_bloques_dia": {
+        "Lunes": 7,
+        "Martes": 7,
+        "Miércoles": 7,
+        "Jueves": 7,
+        "Viernes": 7
+      },
+      "requiere_colacion_est": {
+        "Lunes": true,
+        "Martes": true,
+        "Miércoles": true,
+        "Jueves": true,
+        "Viernes": true
+      }
+    },
+    {
+      "codigo": "2MA",
+      "nombre": "2° medio A",
+      "max_bloques_dia": {
+        "Lunes": 7,
+        "Martes": 7,
+        "Miércoles": 7,
+        "Jueves": 7,
+        "Viernes": 7
+      },
+      "requiere_colacion_est": {
+        "Lunes": true,
+        "Martes": true,
+        "Miércoles": true,
+        "Jueves": true,
+        "Viernes": true
+      }
+    }
+  ],
+  "cargas": [
+    {
+      "curso": "1MA",
+      "asignatura": "Matemáticas",
+      "bloques_semanales": 3,
+      "habilitados": [
+        "Juan Pérez"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Lenguaje",
+      "bloques_semanales": 3,
+      "habilitados": [
+        "María Soto"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Inglés",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Ana Rivas",
+        "Pedro León"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Historia",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Pedro León",
+        "Daniela Ruiz"
+      ]
+    },
+    {
+      "curso": "1MA",
+      "asignatura": "Ciencias",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Daniela Ruiz"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Matemáticas",
+      "bloques_semanales": 3,
+      "habilitados": [
+        "Juan Pérez"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Lenguaje",
+      "bloques_semanales": 3,
+      "habilitados": [
+        "María Soto"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Inglés",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Ana Rivas",
+        "Pedro León"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Historia",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Pedro León",
+        "Daniela Ruiz"
+      ]
+    },
+    {
+      "curso": "1MB",
+      "asignatura": "Ciencias",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Daniela Ruiz"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Matemáticas",
+      "bloques_semanales": 3,
+      "habilitados": [
+        "Juan Pérez"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Lenguaje",
+      "bloques_semanales": 3,
+      "habilitados": [
+        "María Soto"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Inglés",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Ana Rivas",
+        "Pedro León"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Historia",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Pedro León",
+        "Daniela Ruiz"
+      ]
+    },
+    {
+      "curso": "2MA",
+      "asignatura": "Ciencias",
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Daniela Ruiz"
+      ]
+    }
+  ],
+  "jefatura": {},
+  "ofertas_no_regulares": [],
+  "theta_colacion_doc_min": 300,
+  "duracion_colacion_doc_min": 45,
+  "periodos_colacion_doc": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    8,
+    9
+  ],
+  "periodos_colacion_est": [
+    4,
+    5
+  ],
+  "jornada_max_legal_min": 2640,
+  "psi_proporcion_lectiva": 0.65,
+  "max_permanencia_diaria_min": 600,
+  "recreo_min_por_hora_pedagogica": 4,
+  "minutos_hora_pedagogica": 45,
+  "asignaturas_alta_carga": [],
+  "periodos_manana": [],
+  "dias_min_por_bloques": {
+    "2": 2,
+    "3": 2,
+    "4": 3,
+    "5": 3
+  },
+  "min_run_preferido": 1,
+  "max_run_preferido": 2,
+  "no_lectivo_min_preferido": 90
+}

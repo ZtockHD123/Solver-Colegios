@@ -1,0 +1,282 @@
+"""
+Instancia del problema de horarios escolares
+=============================================
+Conjuntos y parámetros de entrada (ver Documentacion_Proyecto.md (Parte II) §5.1-5.2), reducidos al
+subconjunto que necesita la construcción de Nivel 1 + Nivel 2 + Nivel 2.5
+(Grupo A + Grupo B, según Documentacion_Proyecto.md (Parte III) §3.2-3.4).
+
+``instancia_ejemplo()`` construye el "Colegio Ejemplo" — el mismo colegio
+chico usado en el artefacto "Restricciones, paso a paso" (Juan Pérez,
+María Soto, 1°A, 1°B) — para poder probar el decodificador de punta a punta
+sin depender todavía de la carga de datos reales (eso es el siguiente paso).
+"""
+
+from dataclasses import dataclass, field
+from typing import Dict, List, Tuple
+
+
+@dataclass(frozen=True)
+class Periodo:
+    """Un bloque horario del día (compartido por todos los días — simplificación)."""
+
+    orden: int
+    tipo: str  # "clase" | "recreo"
+    nombre: str
+    duracion_min: int
+
+
+@dataclass
+class Docente:
+    """Un docente, su disponibilidad declarada (RLE.06) y su jornada
+    contractual (RLD.01/02/05/06)."""
+
+    nombre: str
+    # (dia, orden_periodo) -> disponible. Ausente del dict == no disponible.
+    disponibilidad: Dict[Tuple[str, int], bool] = field(default_factory=dict)
+    # Minutos contractuales semanales (J^Contr_d). None = sin dato -> las
+    # restricciones RLD.01/02/05/06 no se verifican para este docente
+    # (mismo criterio que el resto del modelo: no inventar datos).
+    jornada_contractual_min: int = None
+
+    def disponible(self, dia: str, orden_periodo: int) -> bool:
+        return self.disponibilidad.get((dia, orden_periodo), False)
+
+
+@dataclass
+class Curso:
+    """Un curso-paralelo (RJE.01: tope diario de bloques de clase)."""
+
+    codigo: str
+    nombre: str
+    max_bloques_dia: Dict[str, int] = field(default_factory=dict)
+    requiere_colacion_est: Dict[str, bool] = field(default_factory=dict)
+
+
+ASIGNATURA_ORIENTACION = "Orientación"  # RLE.08: solo la dicta el profesor jefe del curso
+
+
+@dataclass(frozen=True)
+class CargaCurricular:
+    """
+    Un "nodo" de Nivel 1/2: una asignatura regular que un curso-paralelo debe
+    recibir ``bloques_semanales`` veces, dictada por uno de los ``habilitados``
+    (RLE.07). Si ``asignatura == ASIGNATURA_ORIENTACION``, el candidato queda
+    forzado al profesor jefe del curso (``Instancia.jefatura``) — RLE.08.
+    """
+
+    curso: str  # Curso.codigo
+    asignatura: str
+    bloques_semanales: int
+    habilitados: Tuple[str, ...]  # nombres de Docente elegibles
+
+
+@dataclass(frozen=True)
+class OfertaNoRegular:
+    """
+    Una "sección" de Optativa/Electiva/Plan Diferenciado (RCP.03/04/05):
+    una oferta concreta, con su propio docente y carga semanal, que ocurre
+    en la MISMA franja horaria que todas las demás ofertas de su mismo
+    ``grupo_simultaneidad`` — y que, al activarse, bloquea simultáneamente
+    a todos los ``cursos`` participantes del agrupamiento.
+
+    ``grupo_simultaneidad`` agrupa las ofertas que deben coincidir en el
+    tiempo (ej. todas las Optativas de un nivel; o, dentro de un Plan
+    Diferenciado con varios "paquetes" G1/G2/G3, cada paquete es su propio
+    grupo — no tienen por qué coincidir entre sí).
+    """
+
+    agrupamiento: str                 # código original (ej. "1MA", "3M-4M")
+    grupo_simultaneidad: str          # clave de simultaneidad real (ver arriba)
+    modalidad: str                    # "Optativa" | "Electiva" | "Plan diferenciado"
+    cursos: Tuple[str, ...]           # cursos-paralelo que bloquea (participantes)
+    asignatura: str
+    seccion: str
+    docente: str
+    bloques_semanales: int
+
+
+@dataclass
+class Instancia:
+    dias: List[str]
+    periodos: List[Periodo]
+    docentes: Dict[str, Docente]
+    cursos: Dict[str, Curso]
+    cargas: List[CargaCurricular]
+
+    # Parámetros normativos (RLD.03/04)
+    theta_colacion_doc_min: int = 300      # Θ — ventana continua que obliga colación
+    duracion_colacion_doc_min: int = 45
+    periodos_colacion_doc: Tuple[int, ...] = ()   # P^Col-Doc (subconjunto de clase)
+    periodos_colacion_est: Tuple[int, ...] = ()   # P^Col-Est (subconjunto de clase)
+
+    # RLE.08 — curso (código) -> nombre del docente Profesor(a) Jefe(a)
+    jefatura: Dict[str, str] = field(default_factory=dict)
+
+    # RCP.03/04/05 — Optativas/Electivas/Plan Diferenciado
+    ofertas_no_regulares: List[OfertaNoRegular] = field(default_factory=list)
+
+    # RLD.01/02/05/06 — normativa laboral docente (valores por defecto = los
+    # topes que usa Documentacion_Proyecto.md (Parte II); se pueden ajustar por instancia si hiciera falta)
+    jornada_max_legal_min: int = 2640          # RLD.01: tope contractual absoluto (44h)
+    psi_proporcion_lectiva: float = 0.65       # RLD.02: proporción lectiva máxima sobre la jornada
+    max_permanencia_diaria_min: int = 600      # RLD.05: tope diario de permanencia laboral
+    recreo_min_por_hora_pedagogica: float = 4  # RLD.06: 𝓇 — minutos de recreo exigidos por hora pedagógica
+    minutos_hora_pedagogica: int = 45          # 𝓉 — para expresar RLD.06 en minutos reales
+
+    # RPE.02 — preferencia por ubicar en la mañana asignaturas de mayor carga cognitiva
+    asignaturas_alta_carga: Tuple[str, ...] = ()
+    periodos_manana: Tuple[int, ...] = ()
+
+    # RPE.03 — distribución semanal mínima por asignatura (evitar concentración)
+    dias_min_por_bloques: Dict[int, int] = field(default_factory=lambda: {2: 2, 3: 2, 4: 3, 5: 3})
+
+    # RPE.04 — continuidad preferida por asignatura (bloques consecutivos)
+    min_run_preferido: int = 1
+    max_run_preferido: int = 2
+
+    # RPE.05 — bloques no lectivos docentes de duración mínima preferida
+    no_lectivo_min_preferido: int = 90
+
+    # ---- Helpers de dominio (evitan recalcular en cada llamada) ----
+
+    def periodos_clase(self) -> List[Periodo]:
+        return [p for p in self.periodos if p.tipo == "clase"]
+
+    def periodos_recreo(self) -> List[Periodo]:
+        return [p for p in self.periodos if p.tipo == "recreo"]
+
+    def periodos_jefatura(self) -> List[Periodo]:
+        """RLE.08 sobre el equivalente real de 'Orientación': el/los
+        período(s) reservados exclusivamente para que el profesor jefe
+        dicte 'Jefatura' con su curso (ej. Bloque 0). NO son tipo='clase'
+        a propósito: ningún otro docente/asignatura puede ubicarse ahí
+        (quedan fuera de periodos_clase()/bloques_clase())."""
+        return [p for p in self.periodos if p.tipo == "jefatura"]
+
+    def bloques_clase(self) -> List[Tuple[str, int]]:
+        """Todos los pares (dia, orden_periodo) donde SÍ se puede dictar clase."""
+        return [(d, p.orden) for d in self.dias for p in self.periodos_clase()]
+
+    def periodo_por_orden(self, orden: int) -> Periodo:
+        for p in self.periodos:
+            if p.orden == orden:
+                return p
+        raise KeyError(f"No existe período con orden={orden}")
+
+    def es_intermedio(self, dia: str, orden_recreo: int, activos: Dict[Tuple[str, int], bool], docente: str) -> bool:
+        """RLD.04: un recreo es 'intermedio' si el docente está activo antes Y después."""
+        ordenes = [p.orden for p in self.periodos]
+        idx = ordenes.index(orden_recreo)
+        antes = ordenes[idx - 1] if idx > 0 else None
+        despues = ordenes[idx + 1] if idx < len(ordenes) - 1 else None
+        if antes is None or despues is None:
+            return False
+        return activos.get((dia, antes), False) and activos.get((dia, despues), False)
+
+
+def instancia_ejemplo() -> Instancia:
+    """
+    "Colegio Ejemplo": 3 días, 7 bloques de clase por día (45 min) con dos
+    recreos, 2 cursos-paralelo — con TODAS las familias de restricciones
+    representadas al menos una vez (incluida jefatura, jornada laboral, y
+    las 3 modalidades no regulares), a propósito para poder auditarla de
+    punta a punta.
+    """
+    dias = ["Lunes", "Martes", "Miércoles"]
+
+    periodos: List[Periodo] = []
+    orden = 1
+    # 8 bloques de 45 min con recreo tras el 2° y el 5°
+    plan = ["clase", "clase", "recreo", "clase", "clase", "clase", "recreo", "clase", "clase"]
+    for tipo in plan:
+        nombre = f"Bloque {orden}" if tipo == "clase" else f"Recreo {orden}"
+        dur = 45 if tipo == "clase" else 20
+        periodos.append(Periodo(orden=orden, tipo=tipo, nombre=nombre, duracion_min=dur))
+        orden += 1
+
+    ordenes_clase = [p.orden for p in periodos if p.tipo == "clase"]
+
+    def disponibilidad_completa():
+        return {(d, o): True for d in dias for o in ordenes_clase}
+
+    docentes = {
+        "Juan Pérez": Docente("Juan Pérez", disponibilidad_completa(), jornada_contractual_min=1200),
+        "María Soto": Docente("María Soto", disponibilidad_completa(), jornada_contractual_min=1200),
+        "Ana Rivas": Docente(
+            "Ana Rivas",
+            {(d, o): True for d in dias for o in ordenes_clase if not (d == "Miércoles" and o >= 6)},
+            jornada_contractual_min=900,
+        ),  # media jornada el miércoles — para ejercitar RLE.06
+        "Pedro León": Docente("Pedro León", disponibilidad_completa(), jornada_contractual_min=1200),
+        # Docentes de Optativa/Electiva/Plan Diferenciado (RCP.03/04/05)
+        "Lucía Tapia": Docente("Lucía Tapia", disponibilidad_completa(), jornada_contractual_min=600),
+        "Montserrat Navia": Docente("Montserrat Navia", disponibilidad_completa(), jornada_contractual_min=600),
+        "Daniel Ortiz": Docente("Daniel Ortiz", disponibilidad_completa(), jornada_contractual_min=600),
+        "Camila Ríos": Docente("Camila Ríos", disponibilidad_completa(), jornada_contractual_min=600),
+        "Fernanda Luna": Docente("Fernanda Luna", disponibilidad_completa(), jornada_contractual_min=600),
+    }
+
+    cursos = {
+        "1MA": Curso("1MA", "1° medio A",
+                     max_bloques_dia={d: 7 for d in dias},
+                     requiere_colacion_est={d: True for d in dias}),
+        "1MB": Curso("1MB", "1° medio B",
+                     max_bloques_dia={d: 7 for d in dias},
+                     requiere_colacion_est={d: True for d in dias}),
+    }
+
+    # RLE.08 — profesor jefe de cada curso
+    jefatura = {"1MA": "María Soto", "1MB": "Juan Pérez"}
+
+    cargas = [
+        CargaCurricular("1MA", "Matemáticas", 2, ("Juan Pérez",)),
+        CargaCurricular("1MB", "Matemáticas", 2, ("Juan Pérez",)),
+        CargaCurricular("1MA", "Lenguaje", 2, ("María Soto",)),
+        CargaCurricular("1MB", "Lenguaje", 2, ("María Soto",)),
+        CargaCurricular("1MA", "Inglés", 2, ("Ana Rivas", "Pedro León")),
+        CargaCurricular("1MB", "Inglés", 2, ("Ana Rivas", "Pedro León")),
+        CargaCurricular("1MA", "Historia", 2, ("Pedro León",)),
+        CargaCurricular("1MB", "Historia", 2, ("Pedro León",)),
+        # RLE.08: "Orientación" queda forzada al jefe vía `jefatura` (arriba),
+        # pero igual se listan habilitados como fallback de datos.
+        CargaCurricular("1MA", ASIGNATURA_ORIENTACION, 1, ("María Soto",)),
+        CargaCurricular("1MB", ASIGNATURA_ORIENTACION, 1, ("Juan Pérez",)),
+    ]
+
+    # RCP.03/04/05 — Optativa (1 grupo), Electiva (1 grupo), Plan Diferenciado
+    # (2 grupos G1/G2 — deliberadamente NO simultáneos entre sí, para probar
+    # que el agrupamiento por grupo_simultaneidad, no por agrupamiento crudo,
+    # funciona bien).
+    ofertas_no_regulares = [
+        OfertaNoRegular("1M-Opt", "1M-Opt", "Optativa", ("1MA", "1MB"),
+                         "Optativa - Artes", "Sección 1", "Lucía Tapia", 2),
+        OfertaNoRegular("1M-Opt", "1M-Opt", "Optativa", ("1MA", "1MB"),
+                         "Optativa - Música", "Sección 1", "Montserrat Navia", 2),
+
+        OfertaNoRegular("1MA-1MB-Elect", "1MA-1MB-Elect", "Electiva", ("1MA", "1MB"),
+                         "Minor - Taller de Debate", "Sección 1", "Daniel Ortiz", 1),
+        OfertaNoRegular("1MA-1MB-Elect", "1MA-1MB-Elect", "Electiva", ("1MA", "1MB"),
+                         "Minor - Taller de Robótica", "Sección 1", "Camila Ríos", 1),
+
+        OfertaNoRegular("1MA-1MB-Dif", "1MA-1MB-Dif-G1", "Plan diferenciado", ("1MA", "1MB"),
+                         "Plan diferenciado G1 - Filosofía Aplicada", "Sección 1", "María Soto", 1),
+        OfertaNoRegular("1MA-1MB-Dif", "1MA-1MB-Dif-G2", "Plan diferenciado", ("1MA", "1MB"),
+                         "Plan diferenciado G2 - Biología Avanzada", "Sección 1", "Fernanda Luna", 1),
+    ]
+
+    return Instancia(
+        dias=dias,
+        periodos=periodos,
+        docentes=docentes,
+        cursos=cursos,
+        cargas=cargas,
+        jefatura=jefatura,
+        ofertas_no_regulares=ofertas_no_regulares,
+        periodos_colacion_doc=tuple(ordenes_clase),  # cualquier bloque de clase sirve
+        # 2 bloques candidatos (no 1) — igual que el dato real (Fase 4 usaba
+        # "bloques 7,8"): con uno solo, si ese bloque ya está ocupado por
+        # currícula, RJE.02 queda imposible de cumplir sin margen alguno.
+        periodos_colacion_est=(4, 5),
+        asignaturas_alta_carga=("Matemáticas", "Lenguaje"),
+        periodos_manana=(1, 2, 4, 5, 6),
+    )

@@ -22,8 +22,8 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from problem.horarios_escolares.decoder import chequeo_factibilidad_necesaria, decodificar, dimension
-from problem.horarios_escolares.io_instancias import cargar_instancia_json
+from problem.horarios_escolares.nucleo.decoder import chequeo_factibilidad_necesaria, decodificar, dimension
+from problem.horarios_escolares.io.io_instancias import cargar_instancia_json
 
 RUTA = os.path.join(
     os.path.dirname(__file__), "..", "src", "problem", "horarios_escolares",

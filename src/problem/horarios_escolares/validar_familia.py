@@ -15,9 +15,9 @@ import numpy as np
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-from problem.horarios_escolares.decoder import chequeo_factibilidad_necesaria, decodificar, dimension
+from problem.horarios_escolares.nucleo.decoder import chequeo_factibilidad_necesaria, decodificar, dimension
 from problem.horarios_escolares.familia_facil import DIR_INSTANCIAS
-from problem.horarios_escolares.io_instancias import cargar_instancia_json, listar_instancias, resumen
+from problem.horarios_escolares.io.io_instancias import cargar_instancia_json, listar_instancias, resumen
 
 
 def main(n_muestras: int = 300):

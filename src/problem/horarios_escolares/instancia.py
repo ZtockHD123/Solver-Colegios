@@ -37,6 +37,16 @@ class Docente:
     # restricciones RLD.01/02/05/06 no se verifican para este docente
     # (mismo criterio que el resto del modelo: no inventar datos).
     jornada_contractual_min: int = None
+    # n_{d,s,p} agregado semanal (RLD.02/06): minutos no lectivos YA
+    # asignados al docente por rol administrativo (Profesor Jefe, Jefe de
+    # Departamento, etc. — "Horas equivalentes" en el dato de origen). El
+    # modelo original deja n como variable de decisión del solver (dónde
+    # ubicarlo); acá se usa como agregado semanal fijo (no se decide UBICAR
+    # bloques de "no lectivo" en la grilla, solo se cuenta su duración total
+    # para J_FxDoc) — ver jornada_laboral.py para el porqué de esta
+    # simplificación. None = sin dato -> se asume 0 (ningún cambio de
+    # comportamiento para instancias/datos que no lo declaran).
+    horas_no_lectivas_semanales_min: int = None
 
     def disponible(self, dia: str, orden_periodo: int) -> bool:
         return self.disponibilidad.get((dia, orden_periodo), False)
@@ -93,6 +103,13 @@ class OfertaNoRegular:
     seccion: str
     docente: str
     bloques_semanales: int
+    # RLE.07 (elegibilidad) sobre esta oferta: nombres de docentes habilitados
+    # para (asignatura, nivel) de TODOS los cursos participantes — igual que
+    # ``CargaCurricular.habilitados`` para regulares, pero acá ``docente`` ya
+    # viene fijo desde el dato de origen (no es una decisión del solver), así
+    # que esto es solo para VALIDAR esa elección, no para que el solver elija.
+    # Vacío == sin dato de habilitación disponible (no se valida, no se inventa).
+    habilitados: Tuple[str, ...] = ()
 
 
 @dataclass
@@ -200,20 +217,29 @@ def instancia_ejemplo() -> Instancia:
         return {(d, o): True for d in dias for o in ordenes_clase}
 
     docentes = {
-        "Juan Pérez": Docente("Juan Pérez", disponibilidad_completa(), jornada_contractual_min=1200),
-        "María Soto": Docente("María Soto", disponibilidad_completa(), jornada_contractual_min=1200),
+        # Ambos son profesor(a) jefe (ver ``jefatura`` más abajo) — igual que
+        # en los datos reales, eso trae consigo horas no lectivas
+        # administrativas reconocidas contractualmente (RLD.02).
+        "Juan Pérez": Docente("Juan Pérez", disponibilidad_completa(), jornada_contractual_min=1200, horas_no_lectivas_semanales_min=100),
+        "María Soto": Docente("María Soto", disponibilidad_completa(), jornada_contractual_min=1200, horas_no_lectivas_semanales_min=100),
         "Ana Rivas": Docente(
             "Ana Rivas",
             {(d, o): True for d in dias for o in ordenes_clase if not (d == "Miércoles" and o >= 6)},
             jornada_contractual_min=900,
         ),  # media jornada el miércoles — para ejercitar RLE.06
         "Pedro León": Docente("Pedro León", disponibilidad_completa(), jornada_contractual_min=1200),
-        # Docentes de Optativa/Electiva/Plan Diferenciado (RCP.03/04/05)
-        "Lucía Tapia": Docente("Lucía Tapia", disponibilidad_completa(), jornada_contractual_min=600),
-        "Montserrat Navia": Docente("Montserrat Navia", disponibilidad_completa(), jornada_contractual_min=600),
-        "Daniel Ortiz": Docente("Daniel Ortiz", disponibilidad_completa(), jornada_contractual_min=600),
-        "Camila Ríos": Docente("Camila Ríos", disponibilidad_completa(), jornada_contractual_min=600),
-        "Fernanda Luna": Docente("Fernanda Luna", disponibilidad_completa(), jornada_contractual_min=600),
+        # Docentes de Optativa/Electiva/Plan Diferenciado (RCP.03/04/05) —
+        # contrato liviano (600 min/semana) con solo 1-2 bloques de clase:
+        # como en los datos reales, el resto del contrato no es "vacío", es
+        # tiempo no lectivo de preparación/coordinación (RLD.02, ver
+        # jornada_laboral.py) — sin este dato, RLD.02 sería estructuralmente
+        # imposible de cumplir para estos 5, no por un problema real de
+        # dotación sino por asumir n=0 cuando en realidad no lo es.
+        "Lucía Tapia": Docente("Lucía Tapia", disponibilidad_completa(), jornada_contractual_min=600, horas_no_lectivas_semanales_min=200),
+        "Montserrat Navia": Docente("Montserrat Navia", disponibilidad_completa(), jornada_contractual_min=600, horas_no_lectivas_semanales_min=200),
+        "Daniel Ortiz": Docente("Daniel Ortiz", disponibilidad_completa(), jornada_contractual_min=600, horas_no_lectivas_semanales_min=200),
+        "Camila Ríos": Docente("Camila Ríos", disponibilidad_completa(), jornada_contractual_min=600, horas_no_lectivas_semanales_min=200),
+        "Fernanda Luna": Docente("Fernanda Luna", disponibilidad_completa(), jornada_contractual_min=600, horas_no_lectivas_semanales_min=200),
     }
 
     cursos = {

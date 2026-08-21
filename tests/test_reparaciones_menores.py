@@ -36,8 +36,8 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from problem.horarios_escolares.construccion import Nodo, _construir_adyacencias, _reparar_swap
-from problem.horarios_escolares.decoder import chequeo_factibilidad_necesaria
+from problem.horarios_escolares.nucleo.construccion import Nodo, _construir_adyacencias, _reparar_swap
+from problem.horarios_escolares.nucleo.decoder import chequeo_factibilidad_necesaria
 from problem.horarios_escolares.instancia import CargaCurricular, Curso, Docente, Instancia, OfertaNoRegular, Periodo
 
 

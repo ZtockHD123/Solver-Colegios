@@ -219,7 +219,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 1980
+      "jornada_contractual_min": 1980,
+      "horas_no_lectivas_semanales_min": 75
     },
     {
       "nombre": "Andrea Richards",
@@ -351,7 +352,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 1020
+      "jornada_contractual_min": 1020,
+      "horas_no_lectivas_semanales_min": 30
     },
     {
       "nombre": "Camila González",
@@ -417,7 +419,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 2100
+      "jornada_contractual_min": 2100,
+      "horas_no_lectivas_semanales_min": 45
     },
     {
       "nombre": "Camilo Aguilera",
@@ -681,7 +684,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 1860
+      "jornada_contractual_min": 1860,
+      "horas_no_lectivas_semanales_min": 30
     },
     {
       "nombre": "Daniella Contreras",
@@ -747,7 +751,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 2520
+      "jornada_contractual_min": 2520,
+      "horas_no_lectivas_semanales_min": 45
     },
     {
       "nombre": "Francisco Valdivia",
@@ -813,7 +818,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 1800
+      "jornada_contractual_min": 1800,
+      "horas_no_lectivas_semanales_min": 45
     },
     {
       "nombre": "Frank Núñez",
@@ -945,7 +951,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 2160
+      "jornada_contractual_min": 2160,
+      "horas_no_lectivas_semanales_min": 45
     },
     {
       "nombre": "Jonathan Ibacache",
@@ -1011,7 +1018,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 1800
+      "jornada_contractual_min": 1800,
+      "horas_no_lectivas_semanales_min": 45
     },
     {
       "nombre": "Jorge Montenegro",
@@ -1077,7 +1085,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 1860
+      "jornada_contractual_min": 1860,
+      "horas_no_lectivas_semanales_min": 30
     },
     {
       "nombre": "Juana Gómez",
@@ -1143,7 +1152,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 2040
+      "jornada_contractual_min": 2040,
+      "horas_no_lectivas_semanales_min": 45
     },
     {
       "nombre": "Lidia Henríquez",
@@ -1209,7 +1219,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 2160
+      "jornada_contractual_min": 2160,
+      "horas_no_lectivas_semanales_min": 45
     },
     {
       "nombre": "Lilitheay Ponce",
@@ -1275,7 +1286,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 1740
+      "jornada_contractual_min": 1740,
+      "horas_no_lectivas_semanales_min": 75
     },
     {
       "nombre": "Lucca Bruna",
@@ -1407,7 +1419,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 2280
+      "jornada_contractual_min": 2280,
+      "horas_no_lectivas_semanales_min": 30
     },
     {
       "nombre": "Luis Alfaro",
@@ -1671,7 +1684,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 1560
+      "jornada_contractual_min": 1560,
+      "horas_no_lectivas_semanales_min": 45
     },
     {
       "nombre": "Norman Reyes",
@@ -1737,7 +1751,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 1680
+      "jornada_contractual_min": 1680,
+      "horas_no_lectivas_semanales_min": 45
     },
     {
       "nombre": "Ramón Neyra",
@@ -1803,7 +1818,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 2280
+      "jornada_contractual_min": 2280,
+      "horas_no_lectivas_semanales_min": 45
     },
     {
       "nombre": "Raphael Menares",
@@ -1869,7 +1885,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 1320
+      "jornada_contractual_min": 1320,
+      "horas_no_lectivas_semanales_min": 45
     },
     {
       "nombre": "Sebastián Valencia",
@@ -1935,7 +1952,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 2280
+      "jornada_contractual_min": 2280,
+      "horas_no_lectivas_semanales_min": 75
     },
     {
       "nombre": "Verónica Briso",
@@ -2067,7 +2085,8 @@
           13
         ]
       },
-      "jornada_contractual_min": 2160
+      "jornada_contractual_min": 2160,
+      "horas_no_lectivas_semanales_min": 45
     }
   ],
   "cursos": [
@@ -3083,7 +3102,10 @@
       "asignatura": "Optativa - Artes",
       "seccion": "Sección 1",
       "docente": "Lucía Tapia",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Lucía Tapia"
+      ]
     },
     {
       "agrupamiento": "1MA",
@@ -3095,7 +3117,11 @@
       "asignatura": "Optativa - Música",
       "seccion": "Sección 1",
       "docente": "Montserrat Navia",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Alonso Tapia",
+        "Montserrat Navia"
+      ]
     },
     {
       "agrupamiento": "1MA-1MB",
@@ -3108,7 +3134,12 @@
       "asignatura": "Minor - G1 - Micrografía ",
       "seccion": "Sección 1",
       "docente": "Andrea Richards",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Andrea Richards",
+        "Lilitheay Ponce",
+        "Nicolás Astudillo"
+      ]
     },
     {
       "agrupamiento": "1MA-1MB",
@@ -3121,7 +3152,12 @@
       "asignatura": "Minor - G2 - Drama Time",
       "seccion": "Sección 1",
       "docente": "Marcos Reyes",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Camila González",
+        "Jorge Montenegro",
+        "Marcos Reyes"
+      ]
     },
     {
       "agrupamiento": "1MA-1MB",
@@ -3134,7 +3170,8 @@
       "asignatura": "Minor - G3 - América siglo XIX",
       "seccion": "Sección 1",
       "docente": "Vicente García",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": []
     },
     {
       "agrupamiento": "1MB",
@@ -3146,7 +3183,10 @@
       "asignatura": "Optativa - Artes",
       "seccion": "Sección 1",
       "docente": "Lucía Tapia",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Lucía Tapia"
+      ]
     },
     {
       "agrupamiento": "1MB",
@@ -3158,7 +3198,11 @@
       "asignatura": "Optativa - Música",
       "seccion": "Sección 1",
       "docente": "Montserrat Navia",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Alonso Tapia",
+        "Montserrat Navia"
+      ]
     },
     {
       "agrupamiento": "2MA",
@@ -3170,7 +3214,10 @@
       "asignatura": "Optativa - Artes",
       "seccion": "(en blanco)",
       "docente": "Lucía Tapia",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Lucía Tapia"
+      ]
     },
     {
       "agrupamiento": "2MA",
@@ -3182,7 +3229,11 @@
       "asignatura": "Optativa - Música",
       "seccion": "(en blanco)",
       "docente": "Alonso Tapia",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Alonso Tapia",
+        "Montserrat Navia"
+      ]
     },
     {
       "agrupamiento": "2MA-2MB",
@@ -3195,7 +3246,10 @@
       "asignatura": "Minor - G1 - Ecogestores químicos",
       "seccion": "(en blanco)",
       "docente": "Joaquín Araya",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Joaquín Araya"
+      ]
     },
     {
       "agrupamiento": "2MA-2MB",
@@ -3208,7 +3262,8 @@
       "asignatura": "Minor - G2 - Cultura, poder y sociedad",
       "seccion": "(en blanco)",
       "docente": "Vicente García",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": []
     },
     {
       "agrupamiento": "2MA-2MB",
@@ -3221,7 +3276,12 @@
       "asignatura": "Minor - G3 - Teatro y artes escénicas",
       "seccion": "(en blanco)",
       "docente": "Lucca Bruna",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Daniela Guzmán",
+        "Lucca Bruna",
+        "Luis Alfaro"
+      ]
     },
     {
       "agrupamiento": "2MB",
@@ -3233,7 +3293,10 @@
       "asignatura": "Optativa - Artes",
       "seccion": "(en blanco)",
       "docente": "Lucía Tapia",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Lucía Tapia"
+      ]
     },
     {
       "agrupamiento": "2MB",
@@ -3245,7 +3308,11 @@
       "asignatura": "Optativa - Música",
       "seccion": "(en blanco)",
       "docente": "Alonso Tapia",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Alonso Tapia",
+        "Montserrat Navia"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3260,7 +3327,12 @@
       "asignatura": "Plan diferenciado G1 - Biología Celular y Molecular",
       "seccion": "(en blanco)",
       "docente": "Lilitheay Ponce",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Andrea Richards",
+        "Lilitheay Ponce",
+        "Nicolás Astudillo"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3275,7 +3347,14 @@
       "asignatura": "Plan diferenciado G1 - Cs. del ejercicio físico y salud",
       "seccion": "Sección 1",
       "docente": "Sebastián Valencia",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Cristian Ortega",
+        "Frank Núñez",
+        "Jonathan Ibacache",
+        "Norman Reyes",
+        "Sebastián Valencia"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3290,7 +3369,14 @@
       "asignatura": "Plan diferenciado G1 - Cs. del ejercicio físico y salud",
       "seccion": "Sección 2",
       "docente": "Norman Reyes",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Cristian Ortega",
+        "Frank Núñez",
+        "Jonathan Ibacache",
+        "Norman Reyes",
+        "Sebastián Valencia"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3305,7 +3391,12 @@
       "asignatura": "Plan diferenciado G1 - Economía y  sociedad",
       "seccion": "(en blanco)",
       "docente": "Ramón Neyra",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3320,7 +3411,11 @@
       "asignatura": "Plan diferenciado G1 - Geometría 3D",
       "seccion": "(en blanco)",
       "docente": "Daniella Contreras",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Andrés Hernández",
+        "Daniella Contreras"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3335,7 +3430,12 @@
       "asignatura": "Plan diferenciado G1 - Taller literatura",
       "seccion": "(en blanco)",
       "docente": "Daniela Guzmán",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Daniela Guzmán",
+        "Lucca Bruna",
+        "Luis Alfaro"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3350,7 +3450,12 @@
       "asignatura": "Plan diferenciado G2 - Biología de ecosistemas",
       "seccion": "(en blanco)",
       "docente": "Lilitheay Ponce",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Andrea Richards",
+        "Lilitheay Ponce",
+        "Nicolás Astudillo"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3365,7 +3470,11 @@
       "asignatura": "Plan diferenciado G2 - Derivadas e integrales",
       "seccion": "(en blanco)",
       "docente": "Andrés Hernández",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Andrés Hernández",
+        "Daniella Contreras"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3380,7 +3489,11 @@
       "asignatura": "Plan diferenciado G2 - Interpretación musical",
       "seccion": "(en blanco)",
       "docente": "Alonso Tapia",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Alonso Tapia",
+        "Montserrat Navia"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3395,7 +3508,12 @@
       "asignatura": "Plan diferenciado G2 - Participación y argumentación en democracia",
       "seccion": "(en blanco)",
       "docente": "Daniela Guzmán",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Daniela Guzmán",
+        "Lucca Bruna",
+        "Luis Alfaro"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3410,7 +3528,11 @@
       "asignatura": "Plan diferenciado G2 - Seminario de filosofía",
       "seccion": "(en blanco)",
       "docente": "Daisy Aguirre",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Camilo Aguilera",
+        "Daisy Aguirre"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3425,7 +3547,12 @@
       "asignatura": "Plan diferenciado G3 - Comprensión histórica del presente",
       "seccion": "(en blanco)",
       "docente": "Francisco Valdivia",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Francisco Valdivia",
+        "Ramón Neyra",
+        "Vicente García"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3440,7 +3567,10 @@
       "asignatura": "Plan diferenciado G3 - Diseño y arquitectura",
       "seccion": "(en blanco)",
       "docente": "Lucía Tapia",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Lucía Tapia"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3455,7 +3585,11 @@
       "asignatura": "Plan diferenciado G3 - Filosofía Política",
       "seccion": "Sección 1",
       "docente": "Camilo Aguilera",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Camilo Aguilera",
+        "Daisy Aguirre"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3470,7 +3604,11 @@
       "asignatura": "Plan diferenciado G3 - Filosofía Política",
       "seccion": "Sección 2",
       "docente": "Daisy Aguirre",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Camilo Aguilera",
+        "Daisy Aguirre"
+      ]
     },
     {
       "agrupamiento": "3M-4M",
@@ -3485,7 +3623,8 @@
       "asignatura": "Plan diferenciado G3 - Física",
       "seccion": "(en blanco)",
       "docente": "Raphael Menares",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": []
     },
     {
       "agrupamiento": "3M-4M",
@@ -3500,7 +3639,10 @@
       "asignatura": "Plan diferenciado G3 - Química",
       "seccion": "(en blanco)",
       "docente": "Joaquín Araya",
-      "bloques_semanales": 6
+      "bloques_semanales": 6,
+      "habilitados": [
+        "Joaquín Araya"
+      ]
     }
   ],
   "theta_colacion_doc_min": 300,

@@ -244,37 +244,68 @@ sub-contaban por no estar modelados. Test de regresión completo en
 
 ## 3. Estructura de archivos
 
-`src/problem/horarios_escolares/` (17 módulos):
+`src/problem/horarios_escolares/` está organizado en 3 niveles (reordenado
+agosto 2026 — antes eran 18 archivos sueltos en un mismo directorio, sin
+agrupar; ver `docs/documentacion colegios/sugerencias_y_cambios.md` si
+hace falta rastrear el porqué):
+
+```
+horarios_escolares/
+├── instancia.py            # el modelo de datos — empezar por acá
+├── nucleo/                 # el pipeline de decodificación + auditor
+├── io/                     # serialización JSON, vistas de consola, export Excel
+├── demo.py, generar_horarios.py, auditar_resultado.py,   # puntos de entrada CLI
+│   validar_familia.py, familia_facil.py,                 # (python -m problem.horarios_escolares.X,
+│   familia_progresiva.py, convertir_excel_fases.py       #  rutas de invocación SIN cambios)
+└── Instances/               # instancias .json (datos, no código)
+```
+
+**Nivel superior** — el modelo de datos y los puntos de entrada de CLI
+(cada uno se sigue invocando igual: `python -m
+problem.horarios_escolares.<archivo>`, sin el prefijo de subcarpeta):
 
 | Archivo | Responsabilidad |
 |---|---|
 | `instancia.py` | Dataclasses del modelo de datos (`Periodo`, `Docente`, `Curso`, `CargaCurricular`, `OfertaNoRegular`, `Instancia`) + `instancia_ejemplo()` (toy "Colegio Ejemplo", ejercita las 3 modalidades no regulares y jefatura). |
+| `convertir_excel_fases.py` | Conversor del Excel real del colegio (15 hojas) → `Instancia` → `colegio_real.json`. |
+| `familia_facil.py` | Familia sintética he01..he05 — instancias con margen holgado para validar el pipeline sin necesitar reparación local. |
+| `familia_progresiva.py` | Familia he06..he09 — sube tamaño y restricciones (jefatura, Optativa/Electiva/Diferenciado) de a un escalón hasta igualar el tamaño de `colegio_real`. |
+| `validar_familia.py` | CLI: mide empíricamente qué tan "fácil" es cada instancia de la familia (tasa de factibilidad sobre N vectores aleatorios). |
+| `demo.py` | CLI: corre SBOA de punta a punta SIN pasar por la BD (usa `MetaheuristicAdapter` directamente) — para ver el dominio funcionando standalone. |
+| `generar_horarios.py` | CLI: lee un experimento YA terminado en la BD y genera las grillas (consola o `.xlsx`) — no corre el solver. |
+| `auditar_resultado.py` | CLI: lee un experimento YA terminado en la BD y le corre `auditoria.py` — no corre el solver. |
+
+**`nucleo/`** — el pipeline de decodificación (vector → horario → fitness,
+§2.3) más el auditor. Orden de lectura recomendado, de "qué decide" a "qué
+verifica":
+
+| Archivo | Responsabilidad |
+|---|---|
 | `construccion.py` | Nivel 1 (`asignar_docentes`, matching greedy tipo GAP) + Nivel 1.5 (`construir_nodos_franja`) + Nivel 2 (`colorear_dsatur`, Dsatur con reparación local por swap) + Jefatura (`_asignaciones_jefatura`, determinística, RLE.08 real — §2.6). |
 | `completar.py` | Nivel 2.5 — Grupo B: recreo docente (RLD.04), colación docente (RLD.03), colación estudiantil (RJE.02). |
 | `jornada_laboral.py` | Verificación de jornada laboral agregada por docente — RLD.01/02/05/06 (Grupo C, "verificación tardía", solo posible después de fijar Grupo A+B). |
 | `rpe.py` | Las 4 preferencias blandas penalizadas explícitamente — RPE.02/03/04/05 (RPE.01 se explica en §4). |
 | `objetivo.py` | FO real del modelo (permanencia física semanal), ensambla penalizaciones duras/blandas, decide `factible`, produce `Diagnostico`. |
-| `decoder.py` | Ensambla el pipeline completo (§2.3) + `dimension()` + `chequeo_factibilidad_necesaria()` (condiciones necesarias, no suficientes, evaluables antes de construir nada). |
+| `decoder.py` | Ensambla el pipeline completo (§2.3) + `dimension()` + `chequeo_factibilidad_necesaria()` (condiciones necesarias, no suficientes, evaluables antes de construir nada). Punto de entrada del paquete: `decoder.decodificar(instancia, vector)`. |
 | `auditoria.py` | Auditor restricción-por-restricción sobre un `ResultadoDecodificacion` ya calculado — usado para diagnóstico manual, no en el bucle de optimización. |
+
+**`io/`** — entrada/salida, no participa del pipeline:
+
+| Archivo | Responsabilidad |
+|---|---|
+| `io_instancias.py` | Serialización `Instancia` ↔ JSON (formato de archivo de instancia, análogo a los `scpNN.txt` de SCP pero en JSON). |
 | `vistas.py` | Traduce `grilla` + `grupo_b` a texto de consola: horario por docente y por curso. |
 | `exportar_excel.py` | Igual que `vistas.py` pero a `.xlsx` con color por tipo de bloque (clase/recreo/colación/no disponible), vía `openpyxl`. |
-| `io_instancias.py` | Serialización `Instancia` ↔ JSON (formato de archivo de instancia, análogo a los `scpNN.txt` de SCP pero en JSON). |
-| `convertir_excel_fases.py` | Conversor del Excel real del colegio (15 hojas) → `Instancia` → `colegio_real.json`. |
-| `familia_facil.py` | Familia sintética he01..he05 — instancias con margen holgado para validar el pipeline sin necesitar reparación local. |
-| `validar_familia.py` | CLI: mide empíricamente qué tan "fácil" es cada instancia de la familia (tasa de factibilidad sobre N vectores aleatorios). |
-| `demo.py` | CLI: corre SBOA de punta a punta SIN pasar por la BD (usa `MetaheuristicAdapter` directamente) — para ver el dominio funcionando standalone. |
-| `generar_horarios.py` | CLI: lee un experimento YA terminado en la BD y genera las grillas (consola o `.xlsx`) — no corre el solver. |
-| `auditar_resultado.py` | CLI: lee un experimento YA terminado en la BD y le corre `auditoria.py` — no corre el solver. |
-| `__init__.py` | Docstring de alcance del paquete. |
 
 Wiring al framework: `src/solver/domain_managers/horarios_escolares.py` —
 `HorariosEscolaresDomainManager(BaseDomainManager)` + `insertar_instancias()`
 + `execute_experiment()` + `_register()` en el Domain Registry.
 
-Instancias (`Instances/`): `he01.json`..`he05.json` (familia sintética,
-sin franjas ni jefatura) y `colegio_real.json` (datos reales: 8 jefaturas,
-30 docentes con `jornada_contractual_min`, 31 ofertas no regulares en 13
-grupos de simultaneidad, `dim=131`).
+Instancias (`Instances/`): `he01.json`..`he05.json` (familia sintética
+fácil), `he06.json`..`he09.json` (familia progresiva, sube hasta el tamaño
+real) y `colegio_real.json` (datos reales: 8 jefaturas, 30 docentes con
+`jornada_contractual_min`, 31 ofertas no regulares en 13 grupos de
+simultaneidad, `dim=131`).
 
 ---
 

@@ -119,7 +119,9 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 1800,
+      "horas_no_lectivas_semanales_min": 100
     },
     {
       "nombre": "María Soto",
@@ -169,7 +171,9 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 1800,
+      "horas_no_lectivas_semanales_min": 100
     },
     {
       "nombre": "Ana Rivas",
@@ -219,7 +223,9 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 1800,
+      "horas_no_lectivas_semanales_min": 100
     },
     {
       "nombre": "Pedro León",
@@ -269,7 +275,9 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 1800,
+      "horas_no_lectivas_semanales_min": 100
     },
     {
       "nombre": "Daniela Ruiz",
@@ -319,7 +327,8 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 1800
     },
     {
       "nombre": "Lucía Tapia",
@@ -369,7 +378,9 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 600,
+      "horas_no_lectivas_semanales_min": 200
     },
     {
       "nombre": "Montserrat Navia",
@@ -419,7 +430,9 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 600,
+      "horas_no_lectivas_semanales_min": 200
     },
     {
       "nombre": "Daniel Ortiz",
@@ -469,7 +482,9 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 600,
+      "horas_no_lectivas_semanales_min": 200
     },
     {
       "nombre": "Camila Ríos",
@@ -519,7 +534,9 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 600,
+      "horas_no_lectivas_semanales_min": 200
     }
   ],
   "cursos": [
@@ -784,7 +801,10 @@
       "asignatura": "Optativa - Artes",
       "seccion": "Sección 1",
       "docente": "Lucía Tapia",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Lucía Tapia"
+      ]
     },
     {
       "agrupamiento": "1M-Opt",
@@ -797,7 +817,10 @@
       "asignatura": "Optativa - Música",
       "seccion": "Sección 1",
       "docente": "Montserrat Navia",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Montserrat Navia"
+      ]
     },
     {
       "agrupamiento": "2M-Opt",
@@ -810,7 +833,10 @@
       "asignatura": "Optativa - Teatro",
       "seccion": "Sección 1",
       "docente": "Daniel Ortiz",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Daniel Ortiz"
+      ]
     },
     {
       "agrupamiento": "2M-Opt",
@@ -823,7 +849,10 @@
       "asignatura": "Optativa - Deporte",
       "seccion": "Sección 1",
       "docente": "Camila Ríos",
-      "bloques_semanales": 2
+      "bloques_semanales": 2,
+      "habilitados": [
+        "Camila Ríos"
+      ]
     }
   ],
   "theta_colacion_doc_min": 300,

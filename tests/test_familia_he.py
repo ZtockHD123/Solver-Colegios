@@ -24,9 +24,9 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from problem.horarios_escolares.decoder import chequeo_factibilidad_necesaria, decodificar, dimension
+from problem.horarios_escolares.nucleo.decoder import chequeo_factibilidad_necesaria, decodificar, dimension
 from problem.horarios_escolares.familia_facil import DIR_INSTANCIAS, FAMILIA
-from problem.horarios_escolares.io_instancias import cargar_instancia_json
+from problem.horarios_escolares.io.io_instancias import cargar_instancia_json
 
 # OJO: no se escanea el directorio completo (listar_instancias) porque
 # Instances/ también contiene archivos que NO son parte de esta familia

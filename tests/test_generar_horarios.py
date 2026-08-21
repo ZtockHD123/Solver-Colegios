@@ -75,10 +75,10 @@ def test_buscar_resultado_instancia_inexistente_falla_con_mensaje_claro(bd_con_r
 
 
 def test_vector_recuperado_decodifica_a_una_grilla_valida(bd_con_resultado):
-    from problem.horarios_escolares.decoder import decodificar
+    from problem.horarios_escolares.nucleo.decoder import decodificar
     from problem.horarios_escolares.generar_horarios import buscar_resultado
     from problem.horarios_escolares.instancia import instancia_ejemplo
-    from problem.horarios_escolares.io_instancias import cargar_instancia_json
+    from problem.horarios_escolares.io.io_instancias import cargar_instancia_json
     from problem.horarios_escolares.familia_facil import DIR_INSTANCIAS
 
     _id, nombre_instancia, _fitness, vector = buscar_resultado(instancia_nombre="he01")
@@ -90,11 +90,11 @@ def test_vector_recuperado_decodifica_a_una_grilla_valida(bd_con_resultado):
 
 
 def test_vista_docente_y_curso_no_estan_vacias(bd_con_resultado):
-    from problem.horarios_escolares.decoder import decodificar
+    from problem.horarios_escolares.nucleo.decoder import decodificar
     from problem.horarios_escolares.generar_horarios import buscar_resultado
-    from problem.horarios_escolares.io_instancias import cargar_instancia_json
+    from problem.horarios_escolares.io.io_instancias import cargar_instancia_json
     from problem.horarios_escolares.familia_facil import DIR_INSTANCIAS
-    from problem.horarios_escolares.vistas import vista_curso, vista_docente
+    from problem.horarios_escolares.io.vistas import vista_curso, vista_docente
 
     _id, nombre_instancia, _fitness, vector = buscar_resultado(instancia_nombre="he01")
     instancia = cargar_instancia_json(os.path.join(DIR_INSTANCIAS, f"{nombre_instancia}.json"))

@@ -29,7 +29,7 @@ Uso:
 import os
 
 from problem.horarios_escolares.instancia import CargaCurricular, Curso, Docente, Instancia, Periodo
-from problem.horarios_escolares.io_instancias import guardar_instancia_json
+from problem.horarios_escolares.io.io_instancias import guardar_instancia_json
 
 DIR_INSTANCIAS = os.path.join(os.path.dirname(__file__), "Instances")
 

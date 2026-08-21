@@ -21,7 +21,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from problem.horarios_escolares.decoder import (
+from problem.horarios_escolares.nucleo.decoder import (
     chequeo_factibilidad_necesaria,
     decodificar,
     dimension,

@@ -23,11 +23,11 @@ import numpy as np
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-from problem.horarios_escolares.decoder import chequeo_factibilidad_necesaria
+from problem.horarios_escolares.nucleo.decoder import chequeo_factibilidad_necesaria
 from problem.horarios_escolares.familia_facil import DIR_INSTANCIAS
 from problem.horarios_escolares.instancia import instancia_ejemplo
-from problem.horarios_escolares.io_instancias import cargar_instancia_json
-from problem.horarios_escolares.vistas import vista_curso, vista_docente
+from problem.horarios_escolares.io.io_instancias import cargar_instancia_json
+from problem.horarios_escolares.io.vistas import vista_curso, vista_docente
 from solver.domain_managers.horarios_escolares import HorariosEscolaresDomainManager
 from solver.metaheuristic_adapter import MetaheuristicAdapter
 

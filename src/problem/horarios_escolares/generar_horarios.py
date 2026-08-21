@@ -39,11 +39,11 @@ import numpy as np
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
-from problem.horarios_escolares.decoder import decodificar
-from problem.horarios_escolares.exportar_excel import exportar_curso_excel, exportar_docente_excel
+from problem.horarios_escolares.nucleo.decoder import decodificar
+from problem.horarios_escolares.io.exportar_excel import exportar_curso_excel, exportar_docente_excel
 from problem.horarios_escolares.familia_facil import DIR_INSTANCIAS
-from problem.horarios_escolares.io_instancias import cargar_instancia_json
-from problem.horarios_escolares.vistas import vista_curso, vista_docente
+from problem.horarios_escolares.io.io_instancias import cargar_instancia_json
+from problem.horarios_escolares.io.vistas import vista_curso, vista_docente
 
 DB_PATH_DEFECTO = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "database", "resultados.db")

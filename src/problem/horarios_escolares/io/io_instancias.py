@@ -26,7 +26,8 @@ Estructura del archivo (ver ``Instances/he01.json`` como ejemplo mínimo;
       "ofertas_no_regulares": [{"agrupamiento": "1M-Opt", "grupo_simultaneidad": "1M-Opt",
                                  "modalidad": "Optativa", "cursos": ["1MA", "1MB"],
                                  "asignatura": "Optativa - Artes", "seccion": "Sección 1",
-                                 "docente": "Lucía Tapia", "bloques_semanales": 2}, ...],
+                                 "docente": "Lucía Tapia", "bloques_semanales": 2,
+                                 "habilitados": ["Lucía Tapia"]}, ...],
       "theta_colacion_doc_min": 300,
       "duracion_colacion_doc_min": 45,
       "periodos_colacion_doc": [1,2,4,5,6,8,9],
@@ -79,6 +80,8 @@ def instancia_a_dict(instancia: Instancia) -> dict:
         entrada = {"nombre": nombre, "disponibilidad": disponibilidad}
         if docente.jornada_contractual_min is not None:
             entrada["jornada_contractual_min"] = docente.jornada_contractual_min
+        if docente.horas_no_lectivas_semanales_min is not None:
+            entrada["horas_no_lectivas_semanales_min"] = docente.horas_no_lectivas_semanales_min
         docentes.append(entrada)
 
     cursos = []
@@ -110,6 +113,7 @@ def instancia_a_dict(instancia: Instancia) -> dict:
             "seccion": o.seccion,
             "docente": o.docente,
             "bloques_semanales": o.bloques_semanales,
+            "habilitados": list(o.habilitados),
         }
         for o in instancia.ofertas_no_regulares
     ]
@@ -164,6 +168,7 @@ def dict_a_instancia(data: dict) -> Instancia:
             nombre=d["nombre"],
             disponibilidad=disponibilidad,
             jornada_contractual_min=d.get("jornada_contractual_min"),
+            horas_no_lectivas_semanales_min=d.get("horas_no_lectivas_semanales_min"),
         )
 
     cursos = {}
@@ -195,6 +200,7 @@ def dict_a_instancia(data: dict) -> Instancia:
             seccion=o["seccion"],
             docente=o["docente"],
             bloques_semanales=o["bloques_semanales"],
+            habilitados=tuple(o.get("habilitados", ())),
         )
         for o in data.get("ofertas_no_regulares", [])
     ]

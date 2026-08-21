@@ -14,9 +14,9 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-from problem.horarios_escolares.completar import GrupoB
+from problem.horarios_escolares.nucleo.completar import GrupoB
 from problem.horarios_escolares.instancia import Instancia
-from problem.horarios_escolares.vistas import Bloque, _separar_por_docente_y_curso
+from problem.horarios_escolares.io.vistas import Bloque, _separar_por_docente_y_curso
 
 FONT_NAME = "Arial"
 

@@ -36,8 +36,8 @@ from problem.horarios_escolares.instancia import (
     OfertaNoRegular,
     Periodo,
 )
-from problem.horarios_escolares.io_instancias import guardar_instancia_json
-from problem.horarios_escolares.decoder import chequeo_factibilidad_necesaria
+from problem.horarios_escolares.io.io_instancias import guardar_instancia_json
+from problem.horarios_escolares.nucleo.decoder import chequeo_factibilidad_necesaria
 
 RUTA_EXCEL_DEFECTO = os.path.join(
     os.path.dirname(__file__), "..", "..", "..",
@@ -243,6 +243,7 @@ def construir_instancia(bloques: dict):
 
     # ---- Jornada contractual (Fase 3) — RLD.01/02/05/06 ----
     jornada_por_docente = {}
+    no_lectivas_por_docente = {}  # RLD.02/06 — n agregado semanal (jornada_laboral.py)
     if "Jornada contractual docente" in bloques:
         headers, filas = bloques["Jornada contractual docente"]
         for row in filas:
@@ -250,6 +251,17 @@ def construir_instancia(bloques: dict):
             minutos = d.get("Minutos semanales")
             if minutos not in (None, ""):
                 jornada_por_docente[d["Docente"]] = int(minutos)
+            # "Total horas equivalentes" = horas cronológicas no lectivas ya
+            # reconocidas por rol administrativo (Profesor Jefe + Jefe de
+            # Depto.) — mismo criterio de unidad que "Horas semanales
+            # (cronológicas)" -> "Minutos semanales" (×60), confirmado por
+            # los propios datos (ej. 26h -> 1560min). Ver jornada_laboral.py
+            # para cómo se usa (RLD.02/06, antes n=0 siempre).
+            horas_equiv = d.get("Total horas equivalentes")
+            if horas_equiv not in (None, ""):
+                minutos_equiv = round(float(horas_equiv) * 60)
+                if minutos_equiv > 0:
+                    no_lectivas_por_docente[d["Docente"]] = minutos_equiv
 
     docentes = {}
     for nombre in nombres_docentes:
@@ -271,7 +283,11 @@ def construir_instancia(bloques: dict):
                 f"Docente '{nombre}': sin jornada contractual declarada — RLD.01/02/05/06 "
                 f"no se verificarán para este docente."
             )
-        docentes[nombre] = Docente(nombre, disponibilidad, jornada_contractual_min=jornada_por_docente.get(nombre))
+        docentes[nombre] = Docente(
+            nombre, disponibilidad,
+            jornada_contractual_min=jornada_por_docente.get(nombre),
+            horas_no_lectivas_semanales_min=no_lectivas_por_docente.get(nombre),
+        )
 
     # ---- Habilitaciones (Fase 2) ----
     headers, filas = bloques["Habilitaciones (docente × asignatura × nivel)"]
@@ -421,11 +437,34 @@ def construir_instancia(bloques: dict):
                 )
                 continue
 
+            # RLE.07 — habilitación del docente asignado. La hoja
+            # "Habilitaciones (docente × asignatura × nivel)" SÍ cubre
+            # Optativa/Electiva/Plan Diferenciado (no solo asignaturas
+            # regulares) — se cruza acá por cada nivel de los cursos
+            # participantes, igual que ya se hace para carga regular.
+            niveles_agr = {cursos_nivel[c] for c in cursos_agr if c in cursos_nivel}
+            habilitados = tuple(sorted({
+                d for nivel in niveles_agr
+                for d in habilitados_por_asig_nivel.get((asignatura, nivel), [])
+            }))
+            if habilitados and docente not in habilitados:
+                avisos.append(
+                    f"Oferta no regular '{asignatura}' ({codigo_agr}, {seccion}): el docente "
+                    f"asignado ('{docente}') no figura en Habilitaciones para "
+                    f"{sorted(niveles_agr)} (habilitados: {list(habilitados)}) — revisar."
+                )
+            elif not habilitados:
+                avisos.append(
+                    f"Oferta no regular '{asignatura}' ({codigo_agr}, {seccion}): sin fila de "
+                    f"Habilitaciones para {sorted(niveles_agr)} — no se puede validar RLE.07 "
+                    f"para esta oferta."
+                )
+
             grupo = _grupo_simultaneidad(codigo_agr, asignatura, modalidad)
             ofertas_no_regulares.append(OfertaNoRegular(
                 agrupamiento=codigo_agr, grupo_simultaneidad=grupo, modalidad=modalidad,
                 cursos=cursos_agr, asignatura=asignatura, seccion=seccion, docente=docente,
-                bloques_semanales=int(bloques_sem),
+                bloques_semanales=int(bloques_sem), habilitados=habilitados,
             ))
 
     # Todas las secciones de un mismo grupo de simultaneidad deben pedir la

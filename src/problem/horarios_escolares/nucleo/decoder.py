@@ -20,10 +20,10 @@ from typing import Dict
 
 import numpy as np
 
-from problem.horarios_escolares.completar import completar_grupo_b
-from problem.horarios_escolares.construccion import asignar_docentes, colorear_dsatur, construir_nodos_franja
+from problem.horarios_escolares.nucleo.completar import completar_grupo_b
+from problem.horarios_escolares.nucleo.construccion import asignar_docentes, colorear_dsatur, construir_nodos_franja
 from problem.horarios_escolares.instancia import ASIGNATURA_ORIENTACION, Instancia
-from problem.horarios_escolares.objetivo import Diagnostico, evaluar
+from problem.horarios_escolares.nucleo.objetivo import Diagnostico, evaluar
 
 
 def _n_franjas(instancia: Instancia) -> int:
@@ -233,6 +233,22 @@ def chequeo_factibilidad_necesaria(instancia: Instancia) -> ChequeoFactibilidad:
                 f"{sorted(cargas_declaradas)} — todas las secciones de un mismo grupo de "
                 f"simultaneidad deben pedir la misma cantidad de bloques semanales "
                 f"(ocurren en los mismos bloques). Corrige el dato de origen."
+            )
+
+    # 5c) RLE.07 sobre las 3 modalidades no regulares — el docente de cada
+    # oferta viene FIJO desde el dato de origen (no lo elige el solver), así
+    # que acá solo se VALIDA que esté habilitado, igual que ya se hace para
+    # cargas regulares. Si ``habilitados`` viene vacío (instancia sin ese
+    # dato — ej. armada a mano), no se valida: no se inventa un chequeo que
+    # el dato no puede respaldar.
+    for oferta in instancia.ofertas_no_regulares:
+        if not oferta.habilitados:
+            continue
+        if oferta.docente not in oferta.habilitados:
+            problemas.append(
+                f"Oferta no regular '{oferta.asignatura}' ({oferta.agrupamiento}, {oferta.seccion}): "
+                f"el docente asignado ('{oferta.docente}') no figura entre los habilitados "
+                f"{sorted(oferta.habilitados)} — revisar 'Habilitaciones' en el dato de origen."
             )
 
     for grupo, ofertas in por_grupo.items():

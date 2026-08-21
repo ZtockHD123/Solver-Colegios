@@ -18,12 +18,12 @@
         "modo_terminacion": "iter",
         "max_fe": null,
         "H_E": {
-            "iteraciones": 100,
-            "poblacion": 20,
+            "iteraciones": 300,
+            "poblacion": 40,
             "num_experimentos": 1
         }
     },
     "instancias": {
-        "H_E": ["he09","colegio_real"]
+        "H_E": ["colegio_real"]
     }
 }

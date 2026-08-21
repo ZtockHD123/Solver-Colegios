@@ -16,8 +16,8 @@ Span es matemáticamente equivalente a minimizar los huecos internos.
 
 from typing import Dict, List, Tuple
 
-from problem.horarios_escolares.completar import GrupoB
-from problem.horarios_escolares.construccion import ResultadoConstruccion
+from problem.horarios_escolares.nucleo.completar import GrupoB
+from problem.horarios_escolares.nucleo.construccion import ResultadoConstruccion
 from problem.horarios_escolares.instancia import Instancia
 
 PESO_RPE02_MANANA = 15       # por bloque de alta carga cognitiva fuera de la mañana

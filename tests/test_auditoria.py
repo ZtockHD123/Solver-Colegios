@@ -5,6 +5,13 @@ las blandas). Este test confirma que el auditor detecta violaciones de
 verdad (no solo que "siempre da OK") y que instancia_ejemplo() — que ahora
 trae jefatura, jornada contractual y las 3 modalidades no regulares — pasa
 limpio.
+
+RLD.02 es dura desde agosto 2026 (ver jornada_laboral.py) y se compara
+contra el TECHO contractual completo (no contra lo efectivamente agendado)
+— con eso, instancia_ejemplo() pasa limpia sin necesitar datos inventados
+para Ana Rivas/Pedro León (jornada completa, sin rol administrativo): sus
+180 min lectivos de este seed están cómodos bajo el 65% de su jornada
+contractual completa (900-1200 min).
 """
 
 import copy
@@ -16,8 +23,8 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from problem.horarios_escolares.auditoria import INFO, OK, VIOLADA, auditar
-from problem.horarios_escolares.decoder import decodificar, dimension
+from problem.horarios_escolares.nucleo.auditoria import INFO, OK, VIOLADA, auditar
+from problem.horarios_escolares.nucleo.decoder import decodificar, dimension
 from problem.horarios_escolares.instancia import instancia_ejemplo
 
 
@@ -34,6 +41,24 @@ def test_solucion_sana_no_tiene_violaciones(resultado_sano):
     hallazgos = auditar(instancia, r)
     violadas = [h for h in hallazgos if h.estado == VIOLADA]
     assert violadas == [], f"No debería haber violaciones: {violadas}"
+
+
+def test_rld02_dura_detecta_sobrecarga_lectiva_real(resultado_sano):
+    """RLD.02 (dura desde agosto 2026): inyecta un docente cuya carga
+    lectiva por sí sola ya excede el 65% de su jornada CONTRACTUAL completa
+    — ni un solver exacto podría resolver esto sin bajarle horas lectivas,
+    así que el auditor debe marcarlo VIOLADA (no solo INFO)."""
+    instancia, r = resultado_sano
+    docente_sobrecargado = next(iter(instancia.docentes))
+    instancia2 = copy.deepcopy(instancia)
+    instancia2.docentes[docente_sobrecargado].jornada_contractual_min = 100  # techo muy bajo
+    # ``diagnostico.detalle_jornada`` se calcula una sola vez, al decodificar
+    # — hay que re-decodificar contra la instancia modificada, no reusar
+    # el diagnóstico de la instancia original.
+    r2 = decodificar(instancia2, r.vector_procesado)
+    hallazgos = auditar(instancia2, r2)
+    rld02 = next(h for h in hallazgos if h.codigo == "RLD.02")
+    assert rld02.estado == VIOLADA, rld02.detalle
 
 
 def test_cubre_las_31_restricciones_del_modelo(resultado_sano):

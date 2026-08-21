@@ -1,25 +1,34 @@
 """
 Test: RLD.03 (colación docente) es alcanzable en la práctica
 ================================================================
-Regresión de un bug real encontrado en revisión (agosto 2026): la búsqueda
-de ``completar.py`` para colación docente buscaba un período LIBRE *dentro*
-de la ventana continua ya construida — pero, por construcción, todo período
-de una ventana continua está ocupado (por definición de "continua"), así
-que esa búsqueda nunca podía tener éxito. Confirmado empíricamente: 0
-colaciones docentes ubicadas en 80 semillas sobre ``he03`` y en
-``colegio_real.json`` (29/30 semillas con ``docentes_sin_colacion_posible``
-no vacío pese a que la instancia sí tiene margen real).
+Dos bugs reales encontrados en revisión (agosto 2026), ambos corregidos:
 
-La corrección mueve la prevención a Nivel 2 (``construccion.py``):
-``_candidatos_validos`` ahora evita, mientras haya alternativa, colocar un
-bloque que dejaría a algún docente del nodo en una racha continua ≥ Θ sin
-NINGÚN período libre en ``periodos_colacion_doc`` dentro de esa racha —
-mismo patrón ya usado para RJE.02 (evitar sellar bloques reservados para
-colación estudiantil). Cuando existe holgura real (más disponibilidad que
-demanda), la construcción ahora dobla naturalmente el día antes de sellar
-una racha; cuando NO existe holgura real (la disponibilidad propia del
-docente ya es, en sí misma, una racha empaquetada ≥ Θ), sigue sin ser
-alcanzable — eso ya no es un bug, es una limitación real de los datos.
+1. **Prevención en Nivel 2** (``construccion.py``): ``_candidatos_validos``
+   evita, mientras haya alternativa, colocar un bloque que dejaría a algún
+   docente del nodo en una racha continua ≥ Θ sin NINGÚN período libre en
+   ``periodos_colacion_doc`` dentro de esa racha — mismo patrón usado para
+   RJE.02 (evitar sellar bloques reservados para colación estudiantil).
+
+2. **Búsqueda del candidato en Nivel 2.5** (``completar.py``, corregido
+   agosto 2026 — segunda revisión): la búsqueda original buscaba el período
+   libre *dentro* de la "ventana continua" ya construida — pero, por
+   construcción, todo período de esa ventana estaba ocupado (por definición
+   de "continua"), así que esa búsqueda nunca podía tener éxito.
+   Confirmado empíricamente: 0 colaciones docentes ubicadas NUNCA (ni una
+   sola vez) en ninguna corrida, incluida ``colegio_real.json`` con datos
+   reales. La corrección (``_colacion_requerida_y_candidato``) busca en
+   cambio dentro de TODO el tramo [primer período activo, último período
+   activo] del día — el mismo rango que define ``Span_{d,s}`` — donde sí
+   puede vivir un hueco real sin dejar de estar contenido en la jornada
+   activa del docente.
+
+Con ambos arreglos: cuando existe holgura real (más disponibilidad que
+demanda), la construcción evita sellar una racha ≥ Θ y, si aun así se
+sella, la búsqueda en Nivel 2.5 ahora SÍ encuentra el hueco. Cuando NO
+existe holgura real (la disponibilidad propia del docente ya es, en sí
+misma, una racha empaquetada ≥ Θ, ej. Camilo Aguilera/Andrés Hernández en
+``colegio_real.json``), sigue sin ser alcanzable — eso no es un bug, es una
+limitación real de los datos (ver ``solverImplementacion.md`` §5.2).
 """
 
 import os
@@ -30,8 +39,9 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from problem.horarios_escolares.construccion import _sellaria_racha_sin_colacion, _tramo_si_se_agrega
-from problem.horarios_escolares.decoder import decodificar, dimension
+from problem.horarios_escolares.nucleo.completar import GrupoB, _colacion_requerida_y_candidato, completar_grupo_b
+from problem.horarios_escolares.nucleo.construccion import ResultadoConstruccion, _sellaria_racha_sin_colacion, _tramo_si_se_agrega
+from problem.horarios_escolares.nucleo.decoder import decodificar, dimension
 from problem.horarios_escolares.instancia import CargaCurricular, Curso, Docente, Instancia, Periodo
 
 PLAN = ["clase", "clase", "recreo", "clase", "clase", "clase", "recreo", "clase", "clase"]
@@ -102,6 +112,81 @@ class TestUnidadDeteccionRiesgo:
         # 1,2,3(recreo intermedio 2-4),4,5,6,7(recreo intermedio 6-8),8
         assert tramo == [1, 2, 3, 4, 5, 6, 7, 8]
         assert duracion == 45 + 45 + 20 + 45 + 45 + 45 + 20 + 45
+
+
+class TestBusquedaDeCandidatoEncuentraElHueco:
+    """``_colacion_requerida_y_candidato`` (completar.py): regresión directa
+    del segundo bug — antes de la corrección, esta búsqueda NUNCA podía
+    encontrar un candidato (0 casos en cualquier corrida), porque buscaba
+    el hueco *dentro* de la racha 100% ocupada. Estos tests instancian la
+    función directamente con un ``ResultadoConstruccion``/``GrupoB``
+    armados a mano, sin pasar por el decodificador completo."""
+
+    def _instancia_base(self):
+        periodos = _periodos()
+        ordenes_clase = [p.orden for p in periodos if p.tipo == "clase"]
+        docente = Docente("Ana", {("Lunes", o): True for o in ordenes_clase}, jornada_contractual_min=1200)
+        return Instancia(
+            dias=["Lunes"], periodos=periodos, docentes={"Ana": docente}, cursos={}, cargas=[],
+            theta_colacion_doc_min=300, periodos_colacion_doc=tuple(ordenes_clase),
+        )
+
+    def test_hueco_a_mitad_de_la_jornada_se_encuentra(self):
+        """Ana ocupada en 1,2,4,5, LIBRE en 6, ocupada en 8,9 — el tramo
+        completo [1..9] = 45+45+20+45+45+20+20+45+45 = 330 min >= Θ=300,
+        y el bloque 6 (clase, dentro del tramo, sin actividad) es un
+        candidato válido de colación aunque no esté pegado a los extremos."""
+        instancia = self._instancia_base()
+        resultado = ResultadoConstruccion(
+            nodos=[], grilla={},
+            ocupacion_curso={},
+            ocupacion_docente={("Ana", "Lunes", o): "X" for o in (1, 2, 4, 5, 8, 9)},
+            bloques_sin_ubicar=0,
+        )
+        grupo_b = GrupoB()
+        necesita, candidato = _colacion_requerida_y_candidato(instancia, "Ana", "Lunes", resultado, grupo_b)
+        assert necesita is True
+        assert candidato == 6
+
+    def test_jornada_100_por_ciento_ocupada_no_encuentra_candidato(self):
+        """Sin ningún hueco en todo el tramo activo, sigue siendo
+        correctamente 'sin_colacion_posible' (limitación real de datos)."""
+        instancia = self._instancia_base()
+        resultado = ResultadoConstruccion(
+            nodos=[], grilla={},
+            ocupacion_curso={},
+            ocupacion_docente={("Ana", "Lunes", o): "X" for o in (1, 2, 4, 5, 6, 8)},
+            bloques_sin_ubicar=0,
+        )
+        grupo_b = GrupoB()
+        necesita, candidato = _colacion_requerida_y_candidato(instancia, "Ana", "Lunes", resultado, grupo_b)
+        assert necesita is True
+        assert candidato is None
+
+    def test_tramo_corto_no_necesita_colacion(self):
+        instancia = self._instancia_base()
+        resultado = ResultadoConstruccion(
+            nodos=[], grilla={}, ocupacion_curso={},
+            ocupacion_docente={("Ana", "Lunes", o): "X" for o in (1, 2)},
+            bloques_sin_ubicar=0,
+        )
+        grupo_b = GrupoB()
+        necesita, candidato = _colacion_requerida_y_candidato(instancia, "Ana", "Lunes", resultado, grupo_b)
+        assert necesita is False
+        assert candidato is None
+
+    def test_integracion_completar_grupo_b_asigna_colacion_real(self):
+        """De punta a punta: con un hueco real a mitad del día, GrupoB debe
+        terminar con la colación ASIGNADA (no solo 'no incumplida')."""
+        instancia = self._instancia_base()
+        resultado = ResultadoConstruccion(
+            nodos=[], grilla={}, ocupacion_curso={},
+            ocupacion_docente={("Ana", "Lunes", o): "X" for o in (1, 2, 4, 5, 8, 9)},
+            bloques_sin_ubicar=0,
+        )
+        grupo_b = completar_grupo_b(instancia, resultado)
+        assert ("Ana", "Lunes", 6) in grupo_b.colacion_docente
+        assert grupo_b.docentes_sin_colacion_posible == []
 
 
 class TestConstruccionEvitaSellarCuandoHayHolgura:

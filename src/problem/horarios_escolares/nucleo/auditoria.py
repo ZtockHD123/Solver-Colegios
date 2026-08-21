@@ -18,9 +18,9 @@ semántica: carga exacta, franjas, jefatura).
 from dataclasses import dataclass
 from typing import List
 
-from problem.horarios_escolares.completar import GrupoB
+from problem.horarios_escolares.nucleo.completar import GrupoB
 from problem.horarios_escolares.instancia import ASIGNATURA_ORIENTACION, Instancia
-from problem.horarios_escolares.jornada_laboral import RESTRICCIONES_DURAS
+from problem.horarios_escolares.nucleo.jornada_laboral import RESTRICCIONES_DURAS
 
 OK = "OK"
 VIOLADA = "VIOLADA"
@@ -230,9 +230,9 @@ def _auditar_grupo_b_y_jornada(grupo_b: GrupoB, diagnostico) -> List[Hallazgo]:
 
     descripciones = {
         "RLD.01": "Jornada máxima semanal del docente (tope contractual)",
-        "RLD.02": "Proporción lectiva máxima sobre la jornada efectiva (65%) — preferencia (ver nota)",
+        "RLD.02": "Proporción lectiva máxima sobre la jornada efectiva (65%)",
         "RLD.05": "Tope diario de permanencia laboral del docente",
-        "RLD.06": "Tiempo mínimo semanal de recreo del docente — preferencia (ver nota)",
+        "RLD.06": "Tiempo mínimo semanal de recreo del docente — preferencia (ver nota, limitación real de topología del horario)",
     }
     for codigo, desc in descripciones.items():
         vs = [v for v in diagnostico.detalle_jornada if v.codigo == codigo]

@@ -7,7 +7,7 @@ al framework universal de metaheurísticas, implementando el contrato de
 
 Encoding (Documentacion_Proyecto.md (Parte III) §6.12): cada individuo es un vector
 continuo en [0,1]^dim — NO son las variables del modelo (x, z, U, ...)
-directamente. El decodificador (``problem.horarios_escolares.decoder``)
+directamente. El decodificador (``problem.horarios_escolares.nucleo.decoder``)
 lo traduce a una grilla horaria SIEMPRE factible por construcción (matching
 + Dsatur); lo que puede fallar es la CALIDAD, no la estructura, así que
 ``repair()`` no necesita hacer nada más que recortar a [0,1] — la
@@ -35,10 +35,10 @@ import os
 
 import numpy as np
 
-from problem.horarios_escolares.decoder import decodificar, dimension
+from problem.horarios_escolares.nucleo.decoder import decodificar, dimension
 from problem.horarios_escolares.familia_facil import DIR_INSTANCIAS
 from problem.horarios_escolares.instancia import Instancia
-from problem.horarios_escolares.io_instancias import cargar_instancia_json, listar_instancias, resumen
+from problem.horarios_escolares.io.io_instancias import cargar_instancia_json, listar_instancias, resumen
 from solver.domain_managers.base_domain import BaseDomainManager
 
 DOMAIN_TYPE = "H_E"

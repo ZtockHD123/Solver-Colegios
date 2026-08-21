@@ -12,8 +12,8 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from problem.horarios_escolares.decoder import decodificar, dimension
-from problem.horarios_escolares.exportar_excel import exportar_curso_excel, exportar_docente_excel
+from problem.horarios_escolares.nucleo.decoder import decodificar, dimension
+from problem.horarios_escolares.io.exportar_excel import exportar_curso_excel, exportar_docente_excel
 from problem.horarios_escolares.instancia import instancia_ejemplo
 
 

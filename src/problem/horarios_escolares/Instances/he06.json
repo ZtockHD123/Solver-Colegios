@@ -119,7 +119,9 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 1200,
+      "horas_no_lectivas_semanales_min": 100
     },
     {
       "nombre": "María Soto",
@@ -169,7 +171,9 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 1200,
+      "horas_no_lectivas_semanales_min": 100
     },
     {
       "nombre": "Ana Rivas",
@@ -219,7 +223,9 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 1200,
+      "horas_no_lectivas_semanales_min": 100
     },
     {
       "nombre": "Pedro León",
@@ -269,7 +275,8 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 1200
     },
     {
       "nombre": "Daniela Ruiz",
@@ -319,7 +326,8 @@
           9,
           10
         ]
-      }
+      },
+      "jornada_contractual_min": 1200
     }
   ],
   "cursos": [

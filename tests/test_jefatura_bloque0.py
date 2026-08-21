@@ -32,11 +32,11 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from problem.horarios_escolares.auditoria import OK, VIOLADA, auditar
-from problem.horarios_escolares.construccion import _asignaciones_jefatura
-from problem.horarios_escolares.decoder import chequeo_factibilidad_necesaria, decodificar, dimension
+from problem.horarios_escolares.nucleo.auditoria import OK, VIOLADA, auditar
+from problem.horarios_escolares.nucleo.construccion import _asignaciones_jefatura
+from problem.horarios_escolares.nucleo.decoder import chequeo_factibilidad_necesaria, decodificar, dimension
 from problem.horarios_escolares.instancia import CargaCurricular, Curso, Docente, Instancia, Periodo
-from problem.horarios_escolares.objetivo import spans_por_docente_dia
+from problem.horarios_escolares.nucleo.objetivo import spans_por_docente_dia
 
 
 def _instancia_con_jefatura(disponibilidad_jefe_incluye_bloque0: bool = False) -> Instancia:
@@ -156,11 +156,11 @@ class TestJornadaLaboral:
         resultado = decodificar(instancia, vector)
         # Con Jefatura en el bloque 1 (15 min) y clase(s) después, el span
         # del jefe ese día debe arrancar en Jefatura, no en la 1a clase.
-        from problem.horarios_escolares.construccion import (
+        from problem.horarios_escolares.nucleo.construccion import (
             asignar_docentes, colorear_dsatur, construir_nodos_franja,
         )
-        from problem.horarios_escolares.decoder import _partir_vector
-        from problem.horarios_escolares.completar import completar_grupo_b
+        from problem.horarios_escolares.nucleo.decoder import _partir_vector
+        from problem.horarios_escolares.nucleo.completar import completar_grupo_b
 
         pd, pn = _partir_vector(instancia, vector)
         nodos = asignar_docentes(instancia, pd) + construir_nodos_franja(instancia, id_inicial=len(instancia.cargas))

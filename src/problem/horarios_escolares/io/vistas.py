@@ -21,7 +21,7 @@ mirada desde el docente y desde el curso (ver "Restricciones paso a paso").
 
 from typing import Dict, List, Tuple
 
-from problem.horarios_escolares.completar import GrupoB
+from problem.horarios_escolares.nucleo.completar import GrupoB
 from problem.horarios_escolares.instancia import Instancia
 
 Bloque = Tuple[str, int]  # (dia, orden)

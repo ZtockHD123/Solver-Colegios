@@ -25,12 +25,26 @@ afecta al objetivo, no a la factibilidad (ver Documentacion_Proyecto.md (Parte I
 Nota sobre el punto 3 (RLD.03): dado un bloque de RCP.01 ya fijado por
 Nivel 2, este módulo NO puede insertar un hueco donde no lo dejaron — solo
 puede colocar la colación en un período que Nivel 2 haya dejado
-efectivamente libre dentro de la ventana. Por eso la prevención real ocurre
-ANTES, en ``construccion._candidatos_validos`` (mismo patrón usado para
-RJE.02): mientras haya alternativa, Nivel 2 evita sellar una racha continua
-≥ Θ para un docente sin dejarle ningún período libre en
-``periodos_colacion_doc`` dentro de esa racha. Si aun así este bucle no
-encuentra candidato, es porque ya no había forma de evitarlo (p.ej. la
+efectivamente libre. La prevención en sí ocurre ANTES, en
+``construccion._candidatos_validos`` (mismo patrón usado para RJE.02):
+mientras haya alternativa, Nivel 2 evita sellar una racha continua ≥ Θ para
+un docente sin dejarle ningún período libre en ``periodos_colacion_doc``
+dentro de esa racha.
+
+**Corrección (agosto 2026)**: la búsqueda del candidato acá debe hacerse
+sobre TODO el tramo activo del día (desde el primer hasta el último
+período con actividad laboral), no solo dentro de la "racha 100% ocupada"
+más larga — un hueco real, por definición, ya interrumpe esa racha en dos
+tramos más cortos, así que buscarlo "adentro" de la racha empaquetada era
+lógicamente imposible de satisfacer (bug real: 0 colaciones asignadas
+nunca, confirmado empíricamente sobre ``colegio_real.json`` — ver
+``tests/test_rld03_colacion_docente.py``). ``_colacion_requerida_y_candidato``
+corrige esto: mide el tramo [primer activo, último activo] del día (el
+mismo rango que define ``Span_{d,s}`` en ``objetivo.py``) y busca CUALQUIER
+período libre y habilitado (``periodos_colacion_doc``) dentro de ese rango
+más amplio — que es exactamente donde puede vivir el hueco real que
+interrumpe la jornada. Si aun así no hay candidato (jornada 100% ocupada de
+punta a punta), es porque ya no había forma de evitarlo (p.ej. la
 disponibilidad propia del docente ese día es, en sí misma, una racha
 empaquetada ≥ Θ) — se registra en ``docentes_sin_colacion_posible``, no se
 oculta.
@@ -39,7 +53,7 @@ oculta.
 from dataclasses import dataclass, field
 from typing import Dict, List, Set, Tuple
 
-from problem.horarios_escolares.construccion import ResultadoConstruccion
+from problem.horarios_escolares.nucleo.construccion import ResultadoConstruccion
 from problem.horarios_escolares.instancia import Instancia
 
 
@@ -71,20 +85,13 @@ def completar_grupo_b(instancia: Instancia, resultado: ResultadoConstruccion) ->
     # ---- 3. Colación docente por continuidad (RLD.03) ----
     for docente in instancia.docentes:
         for dia in instancia.dias:
-            ventanas = _ventanas_continuas(instancia, docente, dia, resultado, grupo_b)
-            for duracion, ordenes_ventana in ventanas:
-                if duracion < instancia.theta_colacion_doc_min:
-                    continue
-                candidato = next(
-                    (o for o in ordenes_ventana if o in instancia.periodos_colacion_doc
-                     and (docente, dia, o) not in ocupado_por_clase
-                     and (docente, dia, o) not in grupo_b.recreo_docente),
-                    None,
-                )
-                if candidato is not None:
-                    grupo_b.colacion_docente.add((docente, dia, candidato))
-                else:
-                    grupo_b.docentes_sin_colacion_posible.append((docente, dia))
+            necesita, candidato = _colacion_requerida_y_candidato(instancia, docente, dia, resultado, grupo_b)
+            if not necesita:
+                continue
+            if candidato is not None:
+                grupo_b.colacion_docente.add((docente, dia, candidato))
+            else:
+                grupo_b.docentes_sin_colacion_posible.append((docente, dia))
 
     # ---- 5. Colación estudiantil (RJE.02) ----
     for curso, c in instancia.cursos.items():
@@ -107,29 +114,39 @@ def completar_grupo_b(instancia: Instancia, resultado: ResultadoConstruccion) ->
     return grupo_b
 
 
-def _ventanas_continuas(instancia, docente, dia, resultado, grupo_b):
-    """Corridas maximales de períodos consecutivos donde el docente está
-    'presente' (v o B ya asignados) ese día — recreo NO corta la ventana
-    (Y = max(v,B,n,Col^Doc)); solo la corta la ausencia real."""
-    ordenes = [p.orden for p in instancia.periodos]
-    presente = []
-    for o in ordenes:
-        p = instancia.periodo_por_orden(o)
-        es_clase_ocupada = (docente, dia, o) in resultado.ocupacion_docente
-        es_recreo_activo = (docente, dia, o) in grupo_b.recreo_docente
-        presente.append(es_clase_ocupada or es_recreo_activo)
+def _colacion_requerida_y_candidato(instancia, docente, dia, resultado, grupo_b):
+    """RLD.03: mide el tramo [primer período activo, último período activo]
+    del docente ese día (activo = v/clase ya asignada o B/recreo docente ya
+    marcado — la misma definición de "presente" que usa ``Span_{d,s}`` en
+    ``objetivo.py``). Si ese tramo completo dura ≥ Θ, la jornada exige una
+    interrupción: se busca CUALQUIER período dentro de ese mismo tramo que
+    haya quedado libre (sin clase ni recreo) y esté habilitado para
+    colación (``periodos_colacion_doc``) — ese es el corte válido, esté
+    donde esté dentro del tramo, no necesariamente pegado a un extremo.
 
-    ventanas = []
-    i = 0
-    while i < len(ordenes):
-        if not presente[i]:
-            i += 1
-            continue
-        j = i
-        while j < len(ordenes) and presente[j]:
-            j += 1
-        tramo_ordenes = ordenes[i:j]
-        duracion = sum(instancia.periodo_por_orden(o).duracion_min for o in tramo_ordenes)
-        ventanas.append((duracion, tramo_ordenes))
-        i = j
-    return ventanas
+    Retorna (necesita_colacion: bool, candidato: Optional[int]). Si el
+    tramo no llega a Θ, ``necesita_colacion`` es False (nada que buscar).
+    Si llega a Θ y no hay ningún período libre en todo el tramo (jornada
+    100% ocupada de punta a punta), ``candidato`` es None — limitación real
+    de los datos (disponibilidad del docente ya viene empaquetada), no una
+    falla del algoritmo."""
+    ordenes = [p.orden for p in instancia.periodos]
+    activos = [
+        o for o in ordenes
+        if (docente, dia, o) in resultado.ocupacion_docente or (docente, dia, o) in grupo_b.recreo_docente
+    ]
+    if not activos:
+        return False, None
+
+    primero, ultimo = min(activos), max(activos)
+    rango = [o for o in ordenes if primero <= o <= ultimo]
+    duracion_tramo = sum(instancia.periodo_por_orden(o).duracion_min for o in rango)
+    if duracion_tramo < instancia.theta_colacion_doc_min:
+        return False, None
+
+    activos_set = set(activos)
+    candidato = next(
+        (o for o in rango if o in instancia.periodos_colacion_doc and o not in activos_set),
+        None,
+    )
+    return True, candidato

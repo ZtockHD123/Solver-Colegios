@@ -15,9 +15,9 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from problem.horarios_escolares.decoder import decodificar, dimension
+from problem.horarios_escolares.nucleo.decoder import decodificar, dimension
 from problem.horarios_escolares.instancia import instancia_ejemplo
-from problem.horarios_escolares.vistas import (
+from problem.horarios_escolares.io.vistas import (
     todas_las_vistas_curso,
     todas_las_vistas_docente,
     vista_curso,

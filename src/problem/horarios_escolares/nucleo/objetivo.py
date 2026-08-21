@@ -16,11 +16,11 @@ Fitness = Perm^Fis (minutos de permanencia física semanal, a minimizar)
 from dataclasses import dataclass
 from typing import Dict, List, Tuple
 
-from problem.horarios_escolares.completar import GrupoB
-from problem.horarios_escolares.construccion import ResultadoConstruccion
+from problem.horarios_escolares.nucleo.completar import GrupoB
+from problem.horarios_escolares.nucleo.construccion import ResultadoConstruccion
 from problem.horarios_escolares.instancia import Instancia
-from problem.horarios_escolares.jornada_laboral import ViolacionJornada, verificar_jornada_laboral
-from problem.horarios_escolares.rpe import calcular_penalizacion_rpe
+from problem.horarios_escolares.nucleo.jornada_laboral import ViolacionJornada, verificar_jornada_laboral
+from problem.horarios_escolares.nucleo.rpe import calcular_penalizacion_rpe
 
 PENALIZACION_BLOQUE_SIN_UBICAR = 10_000
 PENALIZACION_COLACION_INCUMPLIDA = 2_000

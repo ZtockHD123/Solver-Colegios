@@ -182,6 +182,14 @@ def construir_instancia(bloques: dict):
             ordenes_no_viernes.add(int(d["Orden"]))
 
     ordenes_clase = [p.orden for p in periodos if p.tipo == "clase"]
+    # "Bloque N" es la numeración PROPIA del colegio (solo cuenta períodos
+    # de clase, ver hoja "Periodos" — columna "Nombre") — DISTINTA del
+    # `orden` interno, que también numera Jefatura y los recreos y por eso
+    # queda corrido (ej. "Bloque 7" real es orden=10, no orden=7). Cualquier
+    # dato de origen que refiera bloques por ese nombre ("Bloques permitidos
+    # para colación", etc.) hay que traducirlo con este mapa, nunca usar el
+    # número crudo directo como si fuera `orden`.
+    orden_por_nombre_bloque = {p.nombre: p.orden for p in periodos if p.tipo == "clase"}
 
     # ---- Cursos (Fase 1) ----
     headers, filas = bloques["Cursos (curso-paralelo)"]
@@ -207,18 +215,35 @@ def construir_instancia(bloques: dict):
         valor_bloques = d.get("Bloques permitidos para colación")
         if valor_bloques not in (None, ""):
             if isinstance(valor_bloques, float) and not valor_bloques.is_integer():
-                # Ej. 7.8 casi seguro es "bloques 7 y 8" mal capturado por Excel
-                # (coma de lista leída como separador decimal). Se reporta.
+                # Ej. 7.8 casi seguro es "Bloque 7 y Bloque 8" mal capturado
+                # por Excel (coma de lista leída como separador decimal).
                 entero, frac = str(valor_bloques).split(".")
-                bloques_colacion_est.update({int(entero), int(frac)})
+                numeros_bloque = {int(entero), int(frac)}
                 avisos.append(
                     f"'Bloques permitidos para colación' = {valor_bloques} en "
                     f"Organización_cursos ({nivel}, {dia}) se interpretó como "
-                    f"bloques {{{entero}, {frac}}} — revisar dato de origen, "
-                    f"parece una lista '7,8' mal leída como decimal."
+                    f"'Bloque {entero}' y 'Bloque {frac}' — revisar dato de origen, "
+                    f"parece una lista '{entero},{frac}' mal leída como decimal."
                 )
             else:
-                bloques_colacion_est.add(int(valor_bloques))
+                numeros_bloque = {int(valor_bloques)}
+            # BUG REAL corregido acá (agosto 2026): estos números refieren a
+            # "Bloque N" (numeración propia del colegio, ver comentario en
+            # `orden_por_nombre_bloque` más arriba) — antes se usaban
+            # DIRECTO como si fueran `orden`, lo que hacía que RJE.02
+            # terminara reservando el Recreo 2 (orden=7) en vez del bloque
+            # de almuerzo real ("Bloque 7" = orden=10). Se traduce por
+            # nombre acá.
+            for n in numeros_bloque:
+                orden_real = orden_por_nombre_bloque.get(f"Bloque {n}")
+                if orden_real is None:
+                    avisos.append(
+                        f"'Bloques permitidos para colación' en Organización_cursos "
+                        f"({nivel}, {dia}): no existe 'Bloque {n}' entre los "
+                        f"períodos de clase — se ignora ese valor."
+                    )
+                    continue
+                bloques_colacion_est.add(orden_real)
 
     cursos = {}
     for codigo, nivel in cursos_nivel.items():
@@ -418,6 +443,36 @@ def construir_instancia(bloques: dict):
                     f"sin cursos participantes conocidos — se omite."
                 )
                 continue
+
+            # RCP.03/04/05 — el documento formal acota cada modalidad a un
+            # rango de niveles: Optativa a 1°/2° medio (RCP.03), Electiva y
+            # Plan Diferenciado a 3°/4° medio (RCP.04/05). No hay ninguna
+            # restricción documentada para "Electiva en 1°/2° medio" (los
+            # "Minor" que trae el Excel real) — por decisión explícita no se
+            # inventa una regla nueva para acomodarlos: si la modalidad no
+            # corresponde al nivel que el documento le fija, la oferta queda
+            # fuera de alcance y se omite (avisando), en vez de colarse como
+            # demanda que ninguna restricción valida ni el modelo anticipa.
+            niveles_agr = {cursos_nivel[c] for c in cursos_agr if c in cursos_nivel}
+            NIVELES_1_2 = {"1° medio", "2° medio"}
+            NIVELES_3_4 = {"3° medio", "4° medio"}
+            alcance_por_modalidad = {
+                "Optativa": ("RCP.03", NIVELES_1_2, "1°/2° medio"),
+                "Electiva": ("RCP.04", NIVELES_3_4, "3°/4° medio"),
+                "Plan diferenciado": ("RCP.05", NIVELES_3_4, "3°/4° medio"),
+            }
+            regla = alcance_por_modalidad.get(modalidad)
+            if regla is not None:
+                codigo_restriccion, niveles_esperados, etiqueta = regla
+                if not niveles_agr <= niveles_esperados:
+                    avisos.append(
+                        f"Oferta no regular '{asignatura}' ({codigo_agr}, {seccion}): modalidad "
+                        f"'{modalidad}' aplicada a {sorted(niveles_agr)}, fuera del alcance de "
+                        f"{codigo_restriccion} ({etiqueta}) según el documento de restricciones "
+                        f"— no está contemplada por ninguna restricción, se omite."
+                    )
+                    continue
+
             if not docente:
                 avisos.append(
                     f"Oferta no regular '{asignatura}' ({codigo_agr}, {seccion}): sin docente "
@@ -442,7 +497,7 @@ def construir_instancia(bloques: dict):
             # Optativa/Electiva/Plan Diferenciado (no solo asignaturas
             # regulares) — se cruza acá por cada nivel de los cursos
             # participantes, igual que ya se hace para carga regular.
-            niveles_agr = {cursos_nivel[c] for c in cursos_agr if c in cursos_nivel}
+            # (niveles_agr ya se calculó arriba, al validar alcance RCP.03-05)
             habilitados = tuple(sorted({
                 d for nivel in niveles_agr
                 for d in habilitados_por_asig_nivel.get((asignatura, nivel), [])

@@ -71,8 +71,8 @@ del bucle de optimización.
 ```mermaid
 pie showData
     title 31 familias de restricciones
-    "✅ Fiel / garantizada (24)" : 24
-    "⚠️ Adaptada (5)" : 5
+    "✅ Fiel / garantizada (21)" : 21
+    "⚠️ Adaptada (8)" : 8
     "🔴 Pendiente (2)" : 2
 ```
 
@@ -109,7 +109,7 @@ pie showData
 | Código | Descripción corta | Estado | Dónde vive |
 |---|---|:---:|---|
 | RJE.01 | Topes diarios por curso | ✅ | `nucleo/construccion.py` → `_candidatos_validos` |
-| RJE.02 | Colación estudiantil | ✅ | `nucleo/completar.py` → `completar_grupo_b` |
+| RJE.02 | Colación estudiantil | ✅ | `nucleo/completar.py` → `completar_grupo_b` — bug de numeración corregido agosto 2026 (`convertir_excel_fases.py` reservaba Recreo 2 en vez del bloque real, ver `sugerencias_y_cambios.md` §1.4) |
 | RJE.03 | Recreos: coherencia y bloqueo | ✅ | redundante con RLE.05 — así lo dice el propio documento |
 
 ## 6. RLD — Normativa Laboral Docente (7)
@@ -138,12 +138,17 @@ pie showData
 
 ## 8. Cómo llegar al 100% — plan concreto por restricción
 
-7 restricciones (de 31) no quedaron ✅ fiel/garantizada: 5 ⚠️ adaptadas y
-2 🔴 pendientes. De esas 7, **4 ya están efectivamente satisfechas** y no
-necesitan ningún cambio de código — quedaron ⚠️ solo porque el mecanismo
-es distinto al MILP original (sin variable auxiliar `Y`/`u`/`Huec`), no
-porque falte algo. Las otras 3 sí tienen un camino concreto para llegar a
-✅. Mapa de esfuerzo vs. impacto antes del detalle:
+**10 restricciones (de 31) no quedaron ✅ fiel/garantizada: 8 ⚠️ adaptadas
+y 2 🔴 pendientes.** De esas 8 ⚠️, **5 ya están efectivamente
+satisfechas** y no necesitan ningún cambio de código (RLE.03, RLE.04,
+RLE.09, RLE.10, RLD.07) — quedaron ⚠️ solo porque el mecanismo es distinto
+al MILP original (sin variable auxiliar `Y`/`u`/`Huec`), no porque falte
+algo; ver §"ya están al 100% en efecto" más abajo. Las otras 3 ⚠️
+(RLE.06, RLE.08, RPE.01) y las 2 🔴 (RCP.02, RLD.06) sí tienen algo
+puntual — un camino concreto para llegar a ✅, o una razón documentada de
+por qué no corresponde forzarlo. Mapa de esfuerzo vs. impacto de esas 5
+con algo pendiente (las 5 "ya al 100%" no entran acá, no tienen nada que
+priorizar):
 
 ```mermaid
 quadrantChart

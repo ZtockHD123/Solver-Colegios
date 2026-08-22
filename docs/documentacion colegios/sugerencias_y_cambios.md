@@ -144,6 +144,100 @@ datos reales) para que la instancia de referencia siga pasando limpia.
 
 ---
 
+### 1.4 RJE.02 (colación estudiantil) — bug real de numeración corregido
+
+**Qué estaba mal**: el conversor tomaba el valor crudo de "Bloques
+permitidos para colación" (ej. "7,8", mal leído por Excel como el decimal
+7.8) y usaba esos números **directo como `orden` interno**. Pero "7" y "8"
+ahí se refieren a "Bloque 7" y "Bloque 8" — la numeración PROPIA del
+colegio, que solo cuenta períodos de clase — no al `orden` interno, que
+también numera Jefatura y los 2 recreos y por eso queda corrido. El
+resultado real: `periodos_colacion_est = (7, 8)` apuntaba a **Recreo 2**
+(orden=7, 11:15-11:30) y **Bloque 5** (orden=8, 11:30-12:15) — ninguno de
+los dos es el horario de almuerzo real ("Bloque 7"/"Bloque 8" = 13:00-14:30,
+confirmado en la propia Observación del Excel: *"Posible colación de lunes
+a jueves"*).
+
+**Consecuencia**: como un recreo nunca tiene clase asignada, ese bloque
+salía "libre" siempre — RJE.02 nunca fallaba, pero no porque estuviera
+bien resuelto: estaba pegando la colación estudiantil sobre un recreo de
+15 minutos a las 11:15, en vez del almuerzo real a las 13:00. Confirmado
+visualmente en las grillas exportadas antes del fix (fila "Recreo 2"
+marcada "Colación" Lunes-Jueves).
+
+**Corrección**: `convertir_excel_fases.py` ahora arma un mapa
+`orden_por_nombre_bloque` (nombre "Bloque N" → orden real) a partir de la
+lista de períodos ya construida, y traduce por ese nombre en vez de usar
+el número crudo. Verificado: `periodos_colacion_est` pasó de `(7, 8)` a
+**`(10, 11)`** ("Bloque 7"/"Bloque 8" reales), y la grilla exportada ahora
+muestra "Colación" en el bloque correcto (13:00-14:30) y "Recreo" en
+Recreo 2, los 5 días.
+
+**Efecto colateral esperado (no una regresión)**: con el bloque correcto,
+que SÍ compite por espacio con clases reales, aparecieron fallas genuinas
+de RJE.02 que antes el bug ocultaba (el recreo "gratis" nunca competía por
+nada). Es la misma dinámica que ya vimos con el fix de RLD.03: arreglar la
+búsqueda revela dificultad real que estaba tapada, no la crea.
+
+**Archivos**: `src/problem/horarios_escolares/convertir_excel_fases.py`,
+`Instances/colegio_real.json` (regenerado).
+
+---
+
+### 1.5 RCP.04 (Electivas) — se excluyen las ofertas fuera del alcance que fija el documento (1°/2° medio)
+
+**Qué estaba mal**: el conversor cargaba **toda** fila de "Carga curricular
+— Optativa / Electiva / Plan diferenciado" sin verificar que la modalidad
+correspondiera al nivel que el propio documento le fija. El documento crudo
+es explícito: RCP.03 (Optativas) es "1°/2° medio", RCP.04 (Electivas) es
+"3°/4° medio", RCP.05 (Plan Diferenciado) es "3°/4° medio". El Excel real,
+sin embargo, trae 6 ofertas modalidad **"Electiva"** ("Minor - G1/G2/G3 -
+...") aplicadas a los agrupamientos **1MA-1MB y 2MA-2MB** — es decir, a
+1°/2° medio, un nivel que ninguna restricción documentada contempla para
+esa modalidad. No existe ninguna fila "Electiva" en 3°/4° medio en absoluto
+(3°/4° medio se cubre entero con "Plan diferenciado").
+
+**Investigación**: se cruzó "Agrupamientos" contra "Cursos" (normalizando
+'º'/'°') para confirmar el nivel real de cada agrupamiento no regular:
+
+| Modalidad | Agrupamiento | Nivel real | ¿Alcance documentado? |
+|---|---|---|---|
+| Optativa | 1MA, 1MB, 2MA, 2MB | 1°/2° medio | ✅ RCP.03 |
+| **Electiva** | **1MA-1MB, 2MA-2MB** | **1°/2° medio** | ❌ RCP.04 exige 3°/4° |
+| Plan diferenciado | 3M-4M | 3°/4° medio | ✅ RCP.05 |
+
+**Decisión** (explícita del equipo, no una inferencia mía): si un "Minor"
+no está mencionado en el documento de restricciones para ese nivel, no se
+incluye — punto. Nos regimos solo por lo que el documento define, no se
+inventa una regla nueva para acomodar un dato del Excel que quedó fuera de
+alcance.
+
+**Corrección**: `convertir_excel_fases.py` ahora valida, para cada oferta no
+regular, que el/los nivel(es) de sus cursos participantes calcen con el
+rango que el documento fija para esa modalidad (`Optativa`→1°/2°,
+`Electiva`→3°/4°, `Plan diferenciado`→3°/4°). Si no calzan, la oferta se
+omite (con aviso explicando por qué), en vez de colarse como demanda que
+ninguna restricción valida.
+
+**Resultado verificado — esto resuelve por completo el sobrecupo de RCP.02
+en 1°/2° medio** (ver §2.2, ahora actualizado): con las 6 ofertas "Minor"
+excluidas, la demanda semanal de 1°/2° medio pasa de 46 a **exactamente
+42**, calzando al bloque con `max_bloques_dia` (9+9+9+9+6=42) — sin
+necesidad de inventar ningún concepto de "libre disposición" para este
+nivel:
+
+| Curso | Regular | Franjas (Optativa) | Total | Tope semanal |
+|---|---|---|---|---|
+| 1MA / 1MB / 2MA / 2MB | 38 | 4 (2 Optativas × 2 bloques) | **42** | **42** |
+
+289 tests siguen pasando; `chequeo_factibilidad_necesaria` sobre
+`colegio_real.json` regenerado: OK.
+
+**Archivos**: `src/problem/horarios_escolares/convertir_excel_fases.py`,
+`Instances/colegio_real.json` (regenerado).
+
+---
+
 ## 2. Investigado y dejado tal como está (con razón concreta)
 
 ### 2.1 RLD.06 (recreo mínimo semanal) — sigue blanda
@@ -180,6 +274,20 @@ directo.
 
 Confirmado: sigue sin implementarse (coincide con lo ya documentado en
 `solverImplementacion.md` §5.3).
+
+**Actualización (post §1.5)**: parte de lo que motivó investigar esta
+restricción era un sobrecupo aparente de 46 vs. 42 bloques/semana en
+1°/2° medio. Ese sobrecupo **ya no existe** — era enteramente producto de
+las 6 ofertas "Electiva"/"Minor" fuera de alcance descritas en §1.5, no de
+un concepto de "libre disposición" no modelado. Con esas ofertas excluidas,
+1°/2° medio calza **exacto** (42=42) sin necesidad de ningún campo nuevo.
+El hallazgo de la columna "Bloques habilitados para clases" (más abajo)
+sigue siendo real y sigue sin usarse, pero ya no es urgente para 1°/2°
+medio — el candidato que queda para investigar es si 3°/4° medio (donde
+`demanda_franjas` sí excede el tope, por la mecánica de
+`grupo_simultaneidad` de Plan Diferenciado: el curso "pide" la suma de
+todos los G1/G2/G3 aunque el estudiante solo cursa uno de cada grupo)
+necesita esa columna para su propia versión de RCP.02.
 
 **Hallazgo nuevo en el dato original**: la hoja "Organización del curso
 por día" trae DOS columnas que hoy se leen como si fueran la misma cosa:
@@ -294,7 +402,7 @@ una limpieza de código, no una corrección de comportamiento.
 
 ```bash
 cd src
-python -m pytest ../tests/ -q                                    # 285 tests, todos deberían pasar
+python -m pytest ../tests/ -q                                    # 289 tests, todos deberían pasar
 python -m problem.horarios_escolares.convertir_excel_fases       # regenera colegio_real.json con los fixes
 python -m problem.horarios_escolares.auditar_resultado --instancia colegio_real   # sobre un experimento ya corrido
 ```
@@ -303,13 +411,14 @@ python -m problem.horarios_escolares.auditar_resultado --instancia colegio_real 
 
 | Archivo | Qué cambió |
 |---|---|
-| `src/problem/horarios_escolares/completar.py` | Fix RLD.03 |
+| `src/problem/horarios_escolares/nucleo/completar.py` | Fix RLD.03 |
 | `src/problem/horarios_escolares/instancia.py` | Campos nuevos: `OfertaNoRegular.habilitados`, `Docente.horas_no_lectivas_semanales_min`; datos de `instancia_ejemplo()` actualizados |
-| `src/problem/horarios_escolares/io_instancias.py` | Serialización de los 2 campos nuevos |
-| `src/problem/horarios_escolares/decoder.py` | Chequeo pre-vuelo nuevo: RLE.07 sobre franjas |
-| `src/problem/horarios_escolares/convertir_excel_fases.py` | Lee Habilitaciones para franjas + "Total horas equivalentes" |
-| `src/problem/horarios_escolares/jornada_laboral.py` | RLD.02 dura (techo contractual); RLD.06 sigue blanda |
-| `src/problem/horarios_escolares/auditoria.py` | Texto de descripción actualizado (RLD.02 ya no dice "preferencia") |
+| `src/problem/horarios_escolares/io/io_instancias.py` | Serialización de los 2 campos nuevos |
+| `src/problem/horarios_escolares/nucleo/decoder.py` | Chequeos pre-vuelo nuevos: RLE.07 sobre franjas, RLE.05 sobre `periodos_colacion_est/doc` |
+| `src/problem/horarios_escolares/convertir_excel_fases.py` | Lee Habilitaciones para franjas + "Total horas equivalentes"; traduce "Bloque N" a `orden` real (RJE.02, §1.4); excluye ofertas no regulares fuera del alcance de nivel que fija RCP.03-05 (§1.5) |
+| `src/problem/horarios_escolares/nucleo/jornada_laboral.py` | RLD.02 dura (techo contractual); RLD.06 sigue blanda |
+| `src/problem/horarios_escolares/nucleo/auditoria.py` | Texto de descripción actualizado (RLD.02 ya no dice "preferencia") |
 | `src/problem/horarios_escolares/Instances/colegio_real.json` | Regenerado con todos los fixes |
 | `tests/test_rld03_colacion_docente.py` | Tests nuevos para el fix de RLD.03 |
 | `tests/test_auditoria.py` | Test de RLD.02 actualizado (inyección directa en vez de depender de una semilla) |
+| `tests/test_chequeo_periodos_colacion.py` | Tests nuevos para el chequeo RLE.05 (§1.4) |

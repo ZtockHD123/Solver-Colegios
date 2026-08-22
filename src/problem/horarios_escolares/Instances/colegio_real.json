@@ -2673,56 +2673,6 @@
       ]
     },
     {
-      "agrupamiento": "1MA-1MB",
-      "grupo_simultaneidad": "1MA-1MB-G1",
-      "modalidad": "Electiva",
-      "cursos": [
-        "1MA",
-        "1MB"
-      ],
-      "asignatura": "Minor - G1 - Micrografía ",
-      "seccion": "Sección 1",
-      "docente": "Andrea Richards",
-      "bloques_semanales": 2,
-      "habilitados": [
-        "Andrea Richards",
-        "Lilitheay Ponce",
-        "Nicolás Astudillo"
-      ]
-    },
-    {
-      "agrupamiento": "1MA-1MB",
-      "grupo_simultaneidad": "1MA-1MB-G2",
-      "modalidad": "Electiva",
-      "cursos": [
-        "1MA",
-        "1MB"
-      ],
-      "asignatura": "Minor - G2 - Drama Time",
-      "seccion": "Sección 1",
-      "docente": "Marcos Reyes",
-      "bloques_semanales": 2,
-      "habilitados": [
-        "Camila González",
-        "Jorge Montenegro",
-        "Marcos Reyes"
-      ]
-    },
-    {
-      "agrupamiento": "1MA-1MB",
-      "grupo_simultaneidad": "1MA-1MB-G3",
-      "modalidad": "Electiva",
-      "cursos": [
-        "1MA",
-        "1MB"
-      ],
-      "asignatura": "Minor - G3 - América siglo XIX",
-      "seccion": "Sección 1",
-      "docente": "Vicente García",
-      "bloques_semanales": 2,
-      "habilitados": []
-    },
-    {
       "agrupamiento": "1MB",
       "grupo_simultaneidad": "1MB",
       "modalidad": "Optativa",
@@ -2782,54 +2732,6 @@
       "habilitados": [
         "Alonso Tapia",
         "Montserrat Navia"
-      ]
-    },
-    {
-      "agrupamiento": "2MA-2MB",
-      "grupo_simultaneidad": "2MA-2MB-G1",
-      "modalidad": "Electiva",
-      "cursos": [
-        "2MA",
-        "2MB"
-      ],
-      "asignatura": "Minor - G1 - Ecogestores químicos",
-      "seccion": "(en blanco)",
-      "docente": "Joaquín Araya",
-      "bloques_semanales": 2,
-      "habilitados": [
-        "Joaquín Araya"
-      ]
-    },
-    {
-      "agrupamiento": "2MA-2MB",
-      "grupo_simultaneidad": "2MA-2MB-G2",
-      "modalidad": "Electiva",
-      "cursos": [
-        "2MA",
-        "2MB"
-      ],
-      "asignatura": "Minor - G2 - Cultura, poder y sociedad",
-      "seccion": "(en blanco)",
-      "docente": "Vicente García",
-      "bloques_semanales": 2,
-      "habilitados": []
-    },
-    {
-      "agrupamiento": "2MA-2MB",
-      "grupo_simultaneidad": "2MA-2MB-G3",
-      "modalidad": "Electiva",
-      "cursos": [
-        "2MA",
-        "2MB"
-      ],
-      "asignatura": "Minor - G3 - Teatro y artes escénicas",
-      "seccion": "(en blanco)",
-      "docente": "Lucca Bruna",
-      "bloques_semanales": 2,
-      "habilitados": [
-        "Daniela Guzmán",
-        "Lucca Bruna",
-        "Luis Alfaro"
       ]
     },
     {
@@ -3209,8 +3111,8 @@
     13
   ],
   "periodos_colacion_est": [
-    7,
-    8
+    10,
+    11
   ],
   "jornada_max_legal_min": 2640,
   "psi_proporcion_lectiva": 0.65,

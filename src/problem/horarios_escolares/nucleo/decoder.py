@@ -168,6 +168,37 @@ def chequeo_factibilidad_necesaria(instancia: Instancia) -> ChequeoFactibilidad:
                     f"{bloques_clase_por_dia} bloques de clase físicamente disponibles."
                 )
 
+    # 2b) RLE.05 — periodos_colacion_est / periodos_colacion_doc deben
+    # apuntar a períodos de CLASE, nunca a un recreo o jefatura. Esto es lo
+    # que hubiera atajado, en el momento de construir la instancia (antes
+    # de que Nivel 2.5 asigne un solo bloque), el bug real de
+    # convertir_excel_fases.py corregido en agosto 2026 (ver
+    # sugerencias_y_cambios.md §1.4): un recreo nunca tiene clase asignada,
+    # así que `completar.completar_grupo_b` lo encuentra "libre" siempre —
+    # eso tapa fallas reales de RJE.02/RLD.03 en vez de reportarlas, no
+    # importa qué conversor o instancia haya cargado el dato mal.
+    ordenes_por_periodo = {p.orden: p for p in instancia.periodos}
+    for o in instancia.periodos_colacion_est:
+        p = ordenes_por_periodo.get(o)
+        if p is None:
+            problemas.append(f"periodos_colacion_est incluye orden={o}, que no existe en 'periodos'.")
+        elif p.tipo != "clase":
+            problemas.append(
+                f"periodos_colacion_est incluye orden={o} ('{p.nombre}', tipo='{p.tipo}') — "
+                f"debe ser un período de clase (RLE.05); un recreo/jefatura ahí queda "
+                f"siempre 'libre' y esconde fallas reales de RJE.02 en vez de reportarlas."
+            )
+    for o in instancia.periodos_colacion_doc:
+        p = ordenes_por_periodo.get(o)
+        if p is None:
+            problemas.append(f"periodos_colacion_doc incluye orden={o}, que no existe en 'periodos'.")
+        elif p.tipo != "clase":
+            problemas.append(
+                f"periodos_colacion_doc incluye orden={o} ('{p.nombre}', tipo='{p.tipo}') — "
+                f"debe ser un período de clase (RLE.05); un recreo/jefatura ahí queda "
+                f"siempre 'libre' y esconde fallas reales de RLD.03 en vez de reportarlas."
+            )
+
     # 3) Carga semanal total de cada curso (regular + franjas que lo bloquean)
     #    no excede los bloques disponibles en la semana.
     demanda_por_curso: Dict[str, int] = {}

@@ -3096,19 +3096,133 @@
       ]
     }
   ],
+  "asignaciones_fijas": [
+    {
+      "cursos": [
+        "1MA",
+        "1MB"
+      ],
+      "dia": "Jueves",
+      "orden": 12,
+      "asignatura": "Minor - G1 - Micrografía",
+      "docente": "Andrea Richards"
+    },
+    {
+      "cursos": [
+        "1MA",
+        "1MB"
+      ],
+      "dia": "Jueves",
+      "orden": 13,
+      "asignatura": "Minor - G1 - Micrografía",
+      "docente": "Andrea Richards"
+    },
+    {
+      "cursos": [
+        "1MA",
+        "1MB"
+      ],
+      "dia": "Jueves",
+      "orden": 12,
+      "asignatura": "Minor - G2 - Drama Time",
+      "docente": "Marcos Reyes"
+    },
+    {
+      "cursos": [
+        "1MA",
+        "1MB"
+      ],
+      "dia": "Jueves",
+      "orden": 13,
+      "asignatura": "Minor - G2 - Drama Time",
+      "docente": "Marcos Reyes"
+    },
+    {
+      "cursos": [
+        "1MA",
+        "1MB"
+      ],
+      "dia": "Jueves",
+      "orden": 12,
+      "asignatura": "Minor - G3 - América siglo XIX",
+      "docente": "Vicente García"
+    },
+    {
+      "cursos": [
+        "1MA",
+        "1MB"
+      ],
+      "dia": "Jueves",
+      "orden": 13,
+      "asignatura": "Minor - G3 - América siglo XIX",
+      "docente": "Vicente García"
+    },
+    {
+      "cursos": [
+        "2MA",
+        "2MB"
+      ],
+      "dia": "Viernes",
+      "orden": 8,
+      "asignatura": "Minor - G1 - Ecogestores químicos",
+      "docente": "Joaquín Araya"
+    },
+    {
+      "cursos": [
+        "2MA",
+        "2MB"
+      ],
+      "dia": "Viernes",
+      "orden": 9,
+      "asignatura": "Minor - G1 - Ecogestores químicos",
+      "docente": "Joaquín Araya"
+    },
+    {
+      "cursos": [
+        "2MA",
+        "2MB"
+      ],
+      "dia": "Viernes",
+      "orden": 8,
+      "asignatura": "Minor - G2 - Cultura, poder y sociedad",
+      "docente": "Vicente García"
+    },
+    {
+      "cursos": [
+        "2MA",
+        "2MB"
+      ],
+      "dia": "Viernes",
+      "orden": 9,
+      "asignatura": "Minor - G2 - Cultura, poder y sociedad",
+      "docente": "Vicente García"
+    },
+    {
+      "cursos": [
+        "2MA",
+        "2MB"
+      ],
+      "dia": "Viernes",
+      "orden": 8,
+      "asignatura": "Minor - G3 - Teatro y artes escénicas",
+      "docente": "Lucca Bruna"
+    },
+    {
+      "cursos": [
+        "2MA",
+        "2MB"
+      ],
+      "dia": "Viernes",
+      "orden": 9,
+      "asignatura": "Minor - G3 - Teatro y artes escénicas",
+      "docente": "Lucca Bruna"
+    }
+  ],
   "theta_colacion_doc_min": 300,
   "duracion_colacion_doc_min": 45,
   "periodos_colacion_doc": [
-    2,
-    3,
-    5,
-    6,
-    8,
-    9,
     10,
-    11,
-    12,
-    13
+    11
   ],
   "periodos_colacion_est": [
     10,

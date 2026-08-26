@@ -232,7 +232,6 @@ def _auditar_grupo_b_y_jornada(grupo_b: GrupoB, diagnostico) -> List[Hallazgo]:
         "RLD.01": "Jornada máxima semanal del docente (tope contractual)",
         "RLD.02": "Proporción lectiva máxima sobre la jornada efectiva (65%)",
         "RLD.05": "Tope diario de permanencia laboral del docente",
-        "RLD.06": "Tiempo mínimo semanal de recreo del docente — preferencia (ver nota, limitación real de topología del horario)",
     }
     for codigo, desc in descripciones.items():
         vs = [v for v in diagnostico.detalle_jornada if v.codigo == codigo]
@@ -241,6 +240,31 @@ def _auditar_grupo_b_y_jornada(grupo_b: GrupoB, diagnostico) -> List[Hallazgo]:
         else:
             estado = OK if not vs else INFO  # blanda: se informa, no "viola"
         hallazgos.append(Hallazgo(codigo, desc, estado, "; ".join(v.detalle for v in vs[:5])))
+
+    # RLD.06 — decisión de equipo (22-ago-2026): la gobierna el horario
+    # propio del colegio (20/15 min), garantizado por construcción igual
+    # que RLD.04 — nunca genera ViolacionJornada (ver jornada_laboral.py),
+    # así que no participa del loop genérico de arriba. Se informa aparte,
+    # con la comparación legal-vs-real que se sigue calculando (a pedido
+    # explícito) con fines puramente informativos, sin bloquear ni penalizar.
+    bajo_minimo_legal = [
+        (docente, real, legal)
+        for docente, (real, legal) in diagnostico.detalle_recreo_legal.items()
+        if real < legal
+    ]
+    detalle_recreo = "; ".join(
+        f"{docente}: real {real:.0f} min < mínimo legal {legal:.0f} min (cumple igual, vía horario del colegio)"
+        for docente, real, legal in bajo_minimo_legal[:5]
+    )
+    hallazgos.append(Hallazgo(
+        "RLD.06",
+        "Tiempo mínimo semanal de recreo del docente — según el horario propio del colegio "
+        "(decisión de equipo, 22-ago-2026), garantizado por construcción igual que RLD.04; "
+        "la fórmula legal se sigue calculando solo como referencia informativa",
+        OK,
+        f"{len(bajo_minimo_legal)}/{len(diagnostico.detalle_recreo_legal)} docentes reciben menos que el "
+        f"mínimo legal calculado (no afecta el cumplimiento, ver detalle)" + (f": {detalle_recreo}" if detalle_recreo else ""),
+    ))
 
     return hallazgos
 

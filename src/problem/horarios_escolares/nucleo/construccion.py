@@ -90,7 +90,44 @@ def asignar_docentes(instancia: Instancia, prioridad_docente: Dict[str, float]) 
     RLE.11; RLE.08 para "Orientación"). Las secciones no regulares
     (Optativa/Electiva/Diferenciado) ya traen su docente fijado desde el
     dato de origen — ver ``construir_nodos_franja``.
-    """
+
+    RLD.02 (proporción lectiva ≤ psi × jornada contractual, hoy 65%) —
+    hallazgo real, 26-ago-2026: un docente de dedicación parcial con una
+    sección de franja fija pesada respecto a su propia jornada (ej. Camilo
+    Aguilera, jornada_contractual_min=720, con 6 bloques/semana ya fijos en
+    "Plan diferenciado G3 - Filosofía Política") puede terminar recibiendo,
+    además, MÁS carga regular (ej. Filosofía) de la que su jornada permite
+    — confirmado en una corrida real de SBOA: quedó en 540 min lectivos
+    contra un tope de 468 min (65% de su contrato), RLD.02 violada. El
+    balance por cantidad de bloques (``carga_actual`` más abajo) NO evita
+    esto por sí solo: pondera bloques crudos, no proporción de jornada, así
+    que a un docente de dedicación parcial y a uno de jornada completa con
+    la MISMA franja fija (ej. Camilo y Daisy Aguirre, ambos con 6 bloques
+    en la misma "Filosofía Política") el balance los trata como
+    igualmente "cargados", aunque para Camilo esos 6 bloques sean una
+    fracción de su jornada mucho mayor que para Daisy
+    (jornada_contractual_min=1920). Por eso, ANTES del balance por
+    bloques, se descartan los candidatos para los que esta carga haría
+    superar psi × jornada_contractual_min — a menos que ninguno la cumpla
+    (ahí se deja la lista completa: es una limitación real de dotación
+    docente, no algo que Nivel 1 pueda arreglar solo)."""
+    minutos_por_bloque = instancia.minutos_hora_pedagogica or 45
+    lectivo_comprometido_min: Dict[str, float] = {}
+    for oferta in instancia.ofertas_no_regulares:
+        lectivo_comprometido_min[oferta.docente] = (
+            lectivo_comprometido_min.get(oferta.docente, 0) + oferta.bloques_semanales * minutos_por_bloque
+        )
+    for af in instancia.asignaciones_fijas:
+        lectivo_comprometido_min[af.docente] = lectivo_comprometido_min.get(af.docente, 0) + minutos_por_bloque
+
+    def _cabe_en_jornada(d: str, bloques_nuevos: int) -> bool:
+        docente_obj = instancia.docentes.get(d)
+        contractual = docente_obj.jornada_contractual_min if docente_obj else None
+        if not contractual:
+            return True  # sin dato contractual, no hay contra qué filtrar
+        proyectado = lectivo_comprometido_min.get(d, 0) + bloques_nuevos * minutos_por_bloque
+        return proyectado <= instancia.psi_proporcion_lectiva * contractual
+
     carga_actual: Dict[str, int] = {d: 0 for d in instancia.docentes}
     orden_cargas = sorted(
         enumerate(instancia.cargas),
@@ -103,6 +140,13 @@ def asignar_docentes(instancia: Instancia, prioridad_docente: Dict[str, float]) 
         if carga.asignatura == ASIGNATURA_ORIENTACION and carga.curso in instancia.jefatura:
             # RLE.08: la dicta el profesor jefe del curso, sin excepción.
             candidatos = (instancia.jefatura[carga.curso],)
+        else:
+            # RLD.02: descarta candidatos que esta carga haría superar su
+            # 65% de jornada — salvo que ninguno la cumpla (limitación real
+            # de dotación, no algo que Nivel 1 pueda resolver por su cuenta).
+            candidatos_que_caben = tuple(d for d in candidatos if _cabe_en_jornada(d, carga.bloques_semanales))
+            if candidatos_que_caben:
+                candidatos = candidatos_que_caben
 
         mejor_docente, mejor_score = None, float("-inf")
         for d in candidatos:
@@ -112,6 +156,9 @@ def asignar_docentes(instancia: Instancia, prioridad_docente: Dict[str, float]) 
 
         if mejor_docente is not None:
             carga_actual[mejor_docente] += carga.bloques_semanales
+            lectivo_comprometido_min[mejor_docente] = (
+                lectivo_comprometido_min.get(mejor_docente, 0) + carga.bloques_semanales * minutos_por_bloque
+            )
 
         nodos.append(Nodo(
             id=idx, tipo="regular",
@@ -264,10 +311,25 @@ def _candidatos_validos(
     ocupados_por_conflicto: set,
     ocupacion_curso_dia: Dict[Tuple[str, str], int],
     ocupacion_docente: Dict[Tuple[str, str, int], str],
+    bloques_fijos: set = frozenset(),
+    docentes_fijos: set = frozenset(),
 ) -> List[Tuple[str, int]]:
     """Bloques (dia,periodo) válidos para el próximo período de este nodo:
     no chocan con un vecino, TODOS sus docentes están disponibles (RLE.06),
-    y NINGUNO de sus cursos excede su tope diario (RJE.01).
+    NINGUNO de sus cursos excede su tope diario (RJE.01), ninguno de sus
+    cursos tiene ya una asignación FIJA exógena ahí, y ninguno de sus
+    docentes está ocupado por esa misma asignación fija (``AsignacionFija`` —
+    ej. "Minor", decisión de equipo 23-ago-2026: vive en un período tipo
+    "clase" real, así que sí puede chocar con un nodo regular/franja — tanto
+    en el curso como en el docente — a diferencia de Jefatura que vive en su
+    propio tipo de período aparte).
+
+    ``bloques_fijos``: set de ``(curso, dia, orden)`` ya ocupados por una
+    asignación fija. ``docentes_fijos``: set de ``(docente, dia, orden)`` ya
+    ocupados por una asignación fija (un docente de "Minor" puede además
+    dictar clases regulares a OTROS cursos, así que hace falta bloquearlo
+    explícitamente aparte del choque de curso). Ambos precomputados una vez
+    en ``colorear_dsatur``.
 
     Entre los que sí son válidos, ordena por preferencia en 3 niveles (0 =
     mejor) según dos riesgos que Nivel 2.5 (completar.py) no puede reparar
@@ -280,7 +342,23 @@ def _candidatos_validos(
       en una racha continua ≥ Θ sin ningún hueco para colación DOCENTE
       (``_sellaria_racha_sin_colacion``).
 
-    Un candidato puede caer en ambos riesgos a la vez (nivel 2)."""
+    Un candidato puede caer en ambos riesgos a la vez (nivel 2).
+
+    NOTA (25-ago-2026): se probó (y se revirtió) subir el peso de estos dos
+    riesgos a ×10 más una tercera señal "agotaría TODOS los periodos de
+    colación estudiantil del curso ese día", con la intención de que la
+    construcción reservara Bloque 7/8 de forma casi dura. Empíricamente
+    empeoró: sobre `colegio_real.json` (20 semillas), RJE.02 pasó de 18/20 a
+    20/20 y RCP.01 de 9/20 (solo Filosofía) a 20/20 con 7-11 asignaturas
+    sin ubicar por semilla — 1°/2° medio tiene demanda EXACTAMENTE igual al
+    tope físico (42=42, ver sugerencias_y_cambios.md §1.11), así que no hay
+    ninguna holgura real para que una preferencia más agresiva "gane" en
+    algún lado sin "perder" en otro: evitar Bloque 7/8 con más fuerza
+    empuja el problema a otras asignaturas en vez de resolverlo. Ver
+    sugerencias_y_cambios.md §1.12 para el detalle completo — la conclusión
+    fue que esto necesita presión de optimización real (SBOA con
+    iteraciones, no vectores aleatorios) o un rediseño mayor de la
+    heurística (backtracking/lookahead), no un ajuste de pesos."""
     docentes_nombres = [d for d in nodo.docentes if d is not None]
     docentes = [instancia.docentes.get(d) for d in docentes_nombres]
     cursos_obj = [instancia.cursos[c] for c in nodo.cursos]
@@ -298,6 +376,10 @@ def _candidatos_validos(
             ocupacion_curso_dia.get((c.codigo, dia), 0) >= c.max_bloques_dia.get(dia, len(instancia.periodos_clase()))
             for c in cursos_obj
         ):
+            continue
+        if any((c.codigo, dia, orden) in bloques_fijos for c in cursos_obj):
+            continue
+        if any((d, dia, orden) in docentes_fijos for d in docentes_nombres):
             continue
 
         reservado_colacion_est = any(
@@ -407,6 +489,37 @@ def colorear_dsatur(
         (jefe, dia, orden): "Jefatura" for dia, orden, jefe, _curso in asignaciones_jefatura
     }
     ocupacion_curso_dia: Dict[Tuple[str, str], int] = {}
+
+    # Asignaciones fijas exógenas (ej. "Minor", decisión de equipo 23-ago-2026,
+    # ver instancia.AsignacionFija): a diferencia de Jefatura, viven en un
+    # período tipo "clase" real — sí pueden chocar con un nodo regular/franja,
+    # así que se siembran en ocupacion_docente/ocupacion_curso_dia desde el
+    # inicio Y se pasan a _candidatos_validos/_reparar_swap como exclusión
+    # explícita (bloques_fijos), no solo como "ya ocupado" implícito.
+    bloques_fijos = {
+        (curso, af.dia, af.orden) for af in instancia.asignaciones_fijas for curso in af.cursos
+    }
+    # Un docente de "Minor" puede además dictar clases regulares a otros
+    # cursos — bloquearlo aparte del choque de curso, para que Dsatur no lo
+    # doble-reserve en el mismo (dia,orden) para un nodo regular/franja.
+    docentes_fijos = {(af.docente, af.dia, af.orden) for af in instancia.asignaciones_fijas}
+    for af in instancia.asignaciones_fijas:
+        ocupacion_docente[(af.docente, af.dia, af.orden)] = af.asignatura
+    # ocupacion_curso_dia cuenta bloques por (curso,dia) para el tope
+    # RJE.01/max_bloques_dia — hay que sumar por (curso,dia,ORDEN) distinto,
+    # no por fila de asignaciones_fijas: varias ofertas (ej. "Minor" G1/G2/G3)
+    # son secciones PARALELAS en el MISMO (dia,orden) para el mismo curso, no
+    # bloques adicionales. Bug real, 26-ago-2026: sumar por fila triplicaba
+    # el conteo (3 secciones paralelas por bloque) y le restaba a 1MA/1MB 4
+    # bloques Jueves y a 2MA/2MB 4 bloques Viernes que en realidad SÍ estaban
+    # libres — causa exacta de los "siempre 4 bloques libres" en 1°/2° medio
+    # (ver sugerencias_y_cambios.md §1.17).
+    ordenes_fijos_por_curso_dia: Dict[Tuple[str, str], set] = {}
+    for curso, dia, orden in bloques_fijos:
+        ordenes_fijos_por_curso_dia.setdefault((curso, dia), set()).add(orden)
+    for (curso, dia), ordenes in ordenes_fijos_por_curso_dia.items():
+        ocupacion_curso_dia[(curso, dia)] = ocupacion_curso_dia.get((curso, dia), 0) + len(ordenes)
+
     bloques_sin_ubicar = 0
 
     pendientes = {n.id for n in nodos if n.demanda > 0}
@@ -425,10 +538,10 @@ def colorear_dsatur(
 
         while len(nodo.bloques_asignados) < nodo.demanda:
             ocupados_conflicto = _bloques_ocupados_por_vecinos(nodo, nodos_por_id, adj)
-            candidatos = _candidatos_validos(instancia, nodo, ocupados_conflicto, ocupacion_curso_dia, ocupacion_docente)
+            candidatos = _candidatos_validos(instancia, nodo, ocupados_conflicto, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos)
 
             if not candidatos:
-                candidatos = _reparar_swap(instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupacion_docente)
+                candidatos = _reparar_swap(instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos)
 
             if not candidatos:
                 bloques_sin_ubicar += 1
@@ -482,6 +595,16 @@ def colorear_dsatur(
         ocupacion_curso[(curso, dia, orden)] = True
         grilla.setdefault((dia, orden), {})[f"{jefe}:{curso}"] = ("Jefatura", -1)
 
+    # Asignaciones fijas exógenas ("Minor", etc.) — tampoco son un Nodo, se
+    # reinyectan acá igual que Jefatura. nodo_id=-2 (sentinel, distinto de
+    # Jefatura=-1) para poder distinguirlas si hace falta en auditoría.
+    for af in instancia.asignaciones_fijas:
+        ocupacion_docente[(af.docente, af.dia, af.orden)] = af.asignatura
+        cursos_combinados = "+".join(af.cursos)
+        for curso in af.cursos:
+            ocupacion_curso[(curso, af.dia, af.orden)] = True
+        grilla.setdefault((af.dia, af.orden), {})[f"{af.docente}:{cursos_combinados}"] = (af.asignatura, -2)
+
     return ResultadoConstruccion(
         nodos=nodos,
         grilla=grilla,
@@ -491,7 +614,7 @@ def colorear_dsatur(
     )
 
 
-def _reparar_swap(instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupacion_docente):
+def _reparar_swap(instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupacion_docente, bloques_fijos=frozenset(), docentes_fijos=frozenset()):
     """Intenta liberar UN bloque válido moviendo un bloque ya asignado de
     algún nodo VECINO (adyacente en el grafo de conflictos: comparte docente
     -RLE.01- o comparte curso -RLE.02- con ``nodo``, ver
@@ -509,7 +632,7 @@ def _reparar_swap(instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupa
         otro = nodos_por_id[otro_id]
         for bloque in list(otro.bloques_asignados):
             ocupados_otro = _bloques_ocupados_por_vecinos(otro, nodos_por_id, adj)
-            alternativos = _candidatos_validos(instancia, otro, ocupados_otro, ocupacion_curso_dia, ocupacion_docente)
+            alternativos = _candidatos_validos(instancia, otro, ocupados_otro, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos)
             alternativos = [b for b in alternativos if b != bloque]
             if alternativos:
                 otro.bloques_asignados.remove(bloque)
@@ -519,7 +642,7 @@ def _reparar_swap(instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupa
                     ocupacion_curso_dia[(c, bloque[0])] -= 1
                     ocupacion_curso_dia[(c, nuevo[0])] = ocupacion_curso_dia.get((c, nuevo[0]), 0) + 1
                 ocupados_conflicto = _bloques_ocupados_por_vecinos(nodo, nodos_por_id, adj)
-                candidatos = _candidatos_validos(instancia, nodo, ocupados_conflicto, ocupacion_curso_dia, ocupacion_docente)
+                candidatos = _candidatos_validos(instancia, nodo, ocupados_conflicto, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos)
                 if candidatos:
                     return candidatos
     return []

@@ -112,6 +112,32 @@ class OfertaNoRegular:
     habilitados: Tuple[str, ...] = ()
 
 
+@dataclass(frozen=True)
+class AsignacionFija:
+    """Asignación EXÓGENA y FIJA — decisión de equipo/profesor guía,
+    23-ago-2026, sobre las ofertas "Minor": a diferencia de una
+    Optativa/Electiva/Plan Diferenciado normal (``OfertaNoRegular``, que el
+    solver decide en qué bloque va), esta llega con día/bloque/docente ya
+    decididos desde "la solución inicial" (hoja "Horario actual —
+    Enseñanza Media" del Excel, la referencia real de cómo el colegio
+    dicta esto hoy).
+
+    Por qué no simplemente excluirla del modelo (como se hizo antes,
+    ver ``sugerencias_y_cambios.md`` §1.5): excluirla le quita al curso
+    horas curriculares reales ("no se cumplen las horas mínimas" — nota
+    textual del profesor guía). Fijarla en cambio preserva esas horas
+    (cuentan para la carga del curso y la jornada del docente) sin que el
+    solver tenga que decidir nada — igual que "Jefatura" (Bloque 0,
+    ``construccion._asignaciones_jefatura``), pero con día/bloque
+    específicos en vez de "todos los días"."""
+
+    cursos: Tuple[str, ...]   # cursos-paralelo que ocupa (ej. ("1MA", "1MB"))
+    dia: str
+    orden: int
+    asignatura: str
+    docente: str
+
+
 @dataclass
 class Instancia:
     dias: List[str]
@@ -131,6 +157,12 @@ class Instancia:
 
     # RCP.03/04/05 — Optativas/Electivas/Plan Diferenciado
     ofertas_no_regulares: List[OfertaNoRegular] = field(default_factory=list)
+
+    # Asignaciones exógenas y fijas (ej. "Minor" — decisión de equipo,
+    # 23-ago-2026, ver AsignacionFija). No consumen dimensión del vector
+    # de prioridades ni pasan por Dsatur — se inyectan directo, igual que
+    # Jefatura, pero solo en su (día, bloque) específico.
+    asignaciones_fijas: Tuple[AsignacionFija, ...] = ()
 
     # RLD.01/02/05/06 — normativa laboral docente (valores por defecto = los
     # topes que usa Documentacion_Proyecto.md (Parte II); se pueden ajustar por instancia si hiciera falta)

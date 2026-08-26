@@ -238,9 +238,758 @@ nivel:
 
 ---
 
+### 1.6 RLD.06 (recreo mínimo semanal) — resuelta por decisión de equipo (22-ago-2026)
+
+La investigación de agosto 2026 (§2.1 más abajo) había concluido que
+forzar dura la fórmula proporcional (`r/t × T_L`) era inviable — depende
+de la topología del horario construido (que el docente quede "intermedio"
+a un recreo), no de ningún dato de entrada. Eso sigue siendo cierto; lo
+que se decidió distinto es **qué pregunta hay que responder**.
+
+**Decisión**: el colegio se rige exclusivamente por su propio horario de
+recreos, fijo (20 y 15 minutos) — la pregunta relevante deja de ser "¿el
+recreo real alcanza el mínimo que exige la fórmula legal?" y pasa a ser
+"¿el docente recibió el recreo real que el horario del colegio ya
+define?", que es exactamente lo que RLD.04 garantiza por construcción. Con
+eso, RLD.06 pasa a `RESTRICCIONES_DURAS` (nunca falla, mismo mecanismo que
+RLD.04).
+
+**La fórmula legal no se eliminó** — a pedido explícito del equipo, se
+sigue calculando porque tiene valor informativo real: poder mostrar, por
+docente, cuántos minutos exigiría la ley (Ley 20.903, art. 129 D.S. 453
+MINEDUC) contra los minutos reales que el horario del colegio
+efectivamente entrega, sin que esa comparación bloquee ni penalice nada.
+
+**Implementación**: `jornada_laboral.detalle_recreo_legal()` — función
+nueva, separada de `verificar_jornada_laboral()`, que no participa del
+fitness ni de `factible`. Retorna `{docente: (recreo_real_min,
+recreo_minimo_legal_min)}` para cada docente con jornada contractual
+definida. `auditoria.py` construye un Hallazgo `RLD.06` aparte (ya no sale
+del loop genérico de `detalle_jornada`, porque ya no genera
+`ViolacionJornada`), con `estado=OK` siempre y el detalle de cuántos/qué
+docentes quedan bajo el mínimo legal (informativo).
+
+**Resultado verificado sobre `colegio_real.json`** (semilla de ejemplo):
+28 de 30 docentes reciben menos recreo real que el mínimo que la fórmula
+legal calcularía — y los 30 igual cumplen RLD.06, porque el criterio real
+es el horario del colegio, no la fórmula. Ej.: Andrés Hernández real=50
+min, mínimo legal=68 min; Camilo Aguilera real=55 min, mínimo legal=48
+min (este sí supera la fórmula).
+
+**Archivos**: `nucleo/jornada_laboral.py` (función nueva
+`detalle_recreo_legal`, `RESTRICCIONES_DURAS`/`BLANDAS` actualizados),
+`nucleo/objetivo.py` (`Diagnostico.detalle_recreo_legal`), `nucleo/auditoria.py`
+(Hallazgo RLD.06 reconstruido aparte del loop genérico).
+
+---
+
+### 1.7 Colación docente — ventana real (Bloque 7/8), preferida pero no exclusiva
+
+**Qué estaba mal**: `periodos_colacion_doc` se poblaba con **todos** los
+bloques de clase (`ordenes_clase`), porque el conversor no encontraba un
+dato explícito de qué bloques admiten colación docente. Pero sí existe:
+la hoja "Periodos" trae la Observación **"Posible colación de lunes a
+jueves"** exactamente en Bloque 7 y Bloque 8 (13:00-14:30, orden 10/11) —
+la misma ventana que ya se usaba correctamente para colación
+**estudiantil** (`periodos_colacion_est`), solo que nunca se leyó para la
+versión docente.
+
+**Primer intento (regresión real, detectada antes de aplicarla)**:
+restringir `periodos_colacion_doc` a exactamente `(10, 11)` — nada más —
+hizo saltar `docentes_sin_colacion_posible` de 3 (línea base ya
+documentada en §1.1) a **18**. Antes de aceptar esto, se cruzó contra la
+hoja real "Colación docente" (84 filas, `Docente`/`Día`/`Duración`) para
+los 18 casos:
+
+- **12 de 18** eran días en que el colegio **no espera colación** para ese
+  docente (no hay fila en la hoja para ese `(docente, día)`) — sugiere que
+  el disparador de RLD.03 (cualquier racha ≥300 min) puede estar exigiendo
+  colación en días donde el colegio, en la práctica, no la necesita. Sigue
+  abierto (ver §2.5 más abajo, sin cambios).
+- **6 de 18** (Andrés Hernández Martes, Joaquín Araya Martes/Miércoles,
+  Sebastián Valencia Miércoles/Jueves) eran días donde el colegio **sí**
+  tiene una colación real de 45 min declarada — estos sí eran una
+  regresión genuina: el docente tenía clase en Bloque 7 Y Bloque 8 ese
+  día, así que la ventana estricta no le dejaba ningún candidato, aunque
+  tuviera otros bloques libres reales.
+
+**Corrección final**: Bloque 7/8 es el bloque **preferido**, no el único
+permitido — `completar._colacion_requerida_y_candidato` intenta primero
+`periodos_colacion_doc` (ahora `(10, 11)`); si el docente está ocupado en
+ambos ese día, cae a cualquier otro período de clase libre del mismo
+tramo (el criterio que ya existía antes de este cambio).
+
+**Resultado verificado** (misma semilla de ejemplo):
+
+| | Ventana original ("cualquier bloque") | Solo 7/8 (regresión) | 7/8 preferido + fallback |
+|---|---|---|---|
+| Colaciones asignadas | — | — | 63 (47 en 7/8, 16 en otro bloque) |
+| Docentes sin colación posible | 3 | **18** | **2** |
+
+299 tests pasando (`chequeo_factibilidad_necesaria`: OK).
+
+**Archivos**: `convertir_excel_fases.py` (captura la Observación
+"colación" de Periodos → `ordenes_colacion_docente`),
+`nucleo/completar.py` (`_colacion_requerida_y_candidato` con fallback),
+`Instances/colegio_real.json` (regenerado). Tests nuevos en
+`tests/test_rld03_colacion_docente.py`
+(`TestPeriodosColacionDocEsPreferidoNoExclusivo`, 3 tests).
+
+### 1.8 Nota: 4 horas de "libre disposición institucional" para extender jornada contractual (sin implementar)
+
+El usuario confirmó (22-ago-2026) que este colegio específico permite
+extender la jornada contractual de un docente en hasta **4 horas**
+adicionales, a discreción del colegio, cuando es necesario — un concepto
+distinto de la libre disposición por curso (RCP.02). **No se implementó**:
+no hay dato en el Excel (la hoja "Jornada contractual docente" no tiene
+ninguna columna ni Observación que indique a qué docentes aplica ni
+cuánto), así que no hay forma de saber a quién aplicarlo sin adivinar. Se
+deja anotado porque es relevante para los casos de sobrecarga real ya
+documentados en §1.3 (Andrés Hernández, Camilo Aguilera): si el colegio
+confirma que a ellos específicamente se les puede ampliar el contrato en
+esas 4 horas, esos casos dejarían de ser "infactibles reales" — pero
+requiere el dato exacto (a quién, cuánto), no una regla general aplicada
+a todos los docentes por igual.
+
+### 1.9 RLD.03 — bug real en la definición de "racha continua" (corregido 22-ago-2026)
+
+**Qué estaba mal**: `_colacion_requerida_y_candidato` medía el SPAN
+completo del día `[primer activo, último activo]` como si fuera una única
+racha continua — pero el documento define explícitamente $I_{p,q}$ como
+"no opera sobre el total diario acumulado" (RLD.03 mide ventanas
+GENUINAMENTE continuas, cortadas por cualquier ausencia real de actividad
+laboral). Confirmado con datos reales: Alonso Tapia Lunes tenía huecos
+reales en Bloque 9 y Bloque 11 dentro de su span `[5,12]` — dos rachas
+separadas, ninguna por sí sola llegando a Θ=300 min — pero el código
+exigía colación de todas formas, tratando el span entero como una racha.
+
+La versión CORRECTA de esta detección ya existía en el código, sin usarse
+para esto: `construccion._tramo_si_se_agrega` (la prevención de Nivel 2)
+sí camina bloque por bloque desde el nuevo período hacia afuera,
+deteniéndose en el primer período genuinamente inactivo — exactamente el
+criterio que pide el documento. La corrección original de RLD.03 (§1.1)
+copió el rango equivocado (`[min,max]`) en vez de reusar esa lógica.
+
+**Corrección**: `_colacion_requerida_y_candidato` ahora arma rachas
+genuinamente continuas (mismo criterio "activo" que
+`_tramo_si_se_agrega`: clase ocupada, o recreo con clase antes Y después),
+y `necesita_colacion` se activa si ALGUNA de esas rachas llega a Θ. La
+búsqueda del candidato sigue sin acotarse a la racha específica que
+disparó la exigencia — el documento define `P^{Col-Doc}` (Bloque 7/8)
+como elegible para todo el día, no por ventana — así que sigue buscando
+en el tramo completo `[primer activo, último activo]`.
+
+**Resultado verificado, y por qué es tan grande** (misma semilla de
+ejemplo, y confirmado estable en 8 semillas):
+
+| | Antes (span completo) | Después (rachas genuinas) |
+|---|---|---|
+| Colaciones docente exigidas y asignadas | 63 | **0-2**, según semilla |
+| Docentes sin colación posible | 2 | 1-4, según semilla |
+
+La caída no es un bug nuevo — **conecta directo con el hallazgo de
+compactación de §2.7**: una racha genuinamente continua de 300+ min
+requiere que el docente quede empaquetado sin ningún hueco en 6-7 bloques
+seguidos. Como la heurística de construcción no compacta de forma
+confiable a un docente a través de sus distintas asignaturas/cursos (ver
+§2.7), la mayoría de los docentes terminan con huecos reales en su día —
+exactamente lo que hace que, correctamente medido, casi nunca exista una
+racha ≥300 min sin interrupción. RLD.03 casi nunca se dispara HOY, no
+porque esté mal la restricción, sino porque las jornadas construidas
+raramente quedan lo bastante compactas para necesitarla.
+
+299 tests pasando (4 tests existentes actualizados a escenarios de racha
+genuinamente continua, ver `tests/test_rld03_colacion_docente.py`).
+
+**Archivos**: `nucleo/completar.py`
+(`_colacion_requerida_y_candidato` reescrita), `tests/test_rld03_colacion_docente.py`.
+
+---
+
+### 1.10 "Minor" pasa de excluido a asignación EXÓGENA y FIJA (decisión del profesor guía, 23-ago-2026)
+
+**Contexto**: §1.5 documentó la exclusión de las 6 ofertas "Minor"
+(modalidad "Electiva" aplicada a 1°/2° medio, fuera del alcance formal de
+RCP.04) porque el documento de restricciones no las contempla en ese nivel.
+El profesor guía revisó esa decisión y corrigió el enfoque: *"Para los
+minor, por favor considérala como asignación exógena y fija a los
+profesores de la solución inicial. No sé si esto es exactamente lo mismo
+que excluir los minor, ya que si lo haces no se cumplen las horas
+mínimas."* — es decir, excluirlas deja al curso por debajo de sus horas
+curriculares mínimas; la solución es fijarlas tal cual ya están en el
+horario real del colegio, sin dejar que Dsatur decida su ubicación.
+
+**Dato fuente**: la hoja "Horario actual — Enseñanza Media" del Excel de
+Fases (el horario real que el colegio ya opera, no un dato de entrada para
+que el solver decida) trae exactamente las 12 filas necesarias (6 ofertas
+× 2 bloques semanales cada una): 1MA-1MB Jueves Bloque 12/13 (G1/G2/G3), y
+2MA-2MB Viernes Bloque 8/9 (G1/G2/G3), cada una con su docente ya fijo.
+
+**Implementación** — mismo patrón arquitectónico que 'Jefatura' (Bloque 0,
+RLE.08, ver `test_jefatura_bloque0.py`), con una diferencia clave: Jefatura
+vive en su propio tipo de período ('jefatura'), nunca puede chocar con un
+Nodo regular; 'Minor' vive en un período tipo 'clase' REAL, así que si
+puede chocar — en el curso Y en el docente — y hace falta excluirlo
+explícitamente de Dsatur, no basta con sembrar la ocupación:
+
+- `instancia.AsignacionFija` (nueva dataclass) + `Instancia.asignaciones_fijas`
+  — no consume dimensión del vector de prioridades ni pasa por Dsatur.
+- `convertir_excel_fases.py` parsea la hoja "Horario actual", filtra filas
+  con "Minor" en la columna Asignatura/actividad, y las traduce a
+  `AsignacionFija` (traduciendo el número de Bloque de esa hoja al `orden`
+  interno del período, igual que el fix de numeración de RJE.02 en §1.4).
+- `colorear_dsatur` siembra `ocupacion_docente`/`ocupacion_curso_dia` con
+  las asignaciones fijas ANTES de empezar Dsatur (igual que Jefatura), y
+  además precomputa dos sets de exclusión — `bloques_fijos` (curso, día,
+  orden) y `docentes_fijos` (docente, día, orden) — que `_candidatos_validos`
+  y `_reparar_swap` consultan para nunca ofrecer esos (día, orden) a un
+  Nodo regular/franja. Al final, se reinyectan en `grilla` con
+  `nodo_id=-2` (sentinel, distinto de Jefatura=-1 y de nodos regulares
+  ≥0).
+- `chequeo_factibilidad_necesaria` (RCP.01, pre-vuelo) suma la demanda de
+  las asignaciones fijas al tope semanal del curso, contando por (curso,
+  día, orden) DISTINTO — no por fila — porque varias ofertas "Minor"
+  (G1/G2/G3) son secciones PARALELAS simultáneas en el mismo bloque para
+  el mismo par de cursos, no bloques adicionales.
+- `io_instancias.py` serializa/deserializa `asignaciones_fijas`.
+
+**Bug real encontrado y corregido durante la implementación** (regresión
+detectada por `tests/test_convertir_excel_fases.py` al regenerar
+`colegio_real.json`): el docente de un "Minor" también dicta clases
+regulares a OTROS cursos (ej. Vicente García dicta "Minor - G2" a
+1MA-1MB Jueves y también Historia regular a otro curso). La primera
+versión de la exclusión solo cubría el CURSO (`bloques_fijos`); sin la
+exclusión explícita por DOCENTE (`docentes_fijos`), Dsatur podía
+doble-reservarlo en el mismo (día, orden) para un curso distinto —
+detectado porque `RLE.01 violada en ('Viernes', 8)` en 14/15 semillas.
+Corregido agregando `docentes_fijos` como segunda exclusión.
+
+**Segundo bug propio, encontrado antes de commitear** (no llegó a romper
+tests porque no había test que lo cubriera aún): la primera versión de la
+suma de demanda en `chequeo_factibilidad_necesaria` sumaba +1 por CADA fila
+de `asignaciones_fijas`, contando las 3 secciones paralelas de un mismo
+Minor (G1/G2/G3, mismo día/orden/cursos) como 3 bloques en vez de 1.
+Corregido deduplicando por (curso, día, orden) antes de sumar — mismo
+criterio que ya usa `bloques_fijos` en `construccion.py`.
+
+**Resultado verificado sobre `colegio_real.json` regenerado**: la demanda
+semanal de 1MA/1MB/2MA/2MB queda en exactamente **42** (38 regular + 2
+Optativa + 2 Minor), calzando al bloque con el tope físico de 42 — **no
+hizo falta ningún cambio a `max_bloques_dia`** para 1°/2° medio (la
+subida a 46 mencionada como pendiente en revisiones previas de este
+documento resultó innecesaria una vez hecho el cálculo real). 367 tests
+pasando (299 + 68 nuevos en `tests/test_asignacion_fija_minor.py`);
+`chequeo_factibilidad_necesaria` sobre `colegio_real.json`: OK.
+
+**Pendiente**: esta interpretación de "asignación exógena y fija" se dejó
+anotada en `preguntas_reunion_profesor.md` para que el profesor confirme
+que la implementación calza con lo que pidió.
+
+**Archivos**: `instancia.py` (`AsignacionFija`), `convertir_excel_fases.py`,
+`nucleo/construccion.py` (`_candidatos_validos`, `_reparar_swap`,
+`colorear_dsatur`), `nucleo/decoder.py` (`chequeo_factibilidad_necesaria`),
+`io/io_instancias.py`, `Instances/colegio_real.json` (regenerado),
+`tests/test_asignacion_fija_minor.py` (nuevo).
+
+---
+
+### 1.11 Reunión con el profesor guía (25-ago-2026) — nueva fuente de datos y cierre de RCP.02
+
+Hery compartió la transcripción de la reunión de coordinación y un nuevo
+archivo, mucho más completo que los que ya usábamos: `docs/documentacion
+colegios/00 - Programación Cursos + Remuneracion - 2026 - v21.xlsm` (26
+hojas — remuneración/previsión del colegio junto con la programación de
+cursos; las hojas relevantes para el solver son `BASES Curriculares`,
+`Anál CargaCol vs BasesCurr`, `Minor`, `Optativos`, `Electivos`,
+`PARRILLA SEMANAL POR CURSO`, `HORARIO_POR_DOCENTE`).
+
+**1) Validación cruzada de "Minor" (§1.10) — coincide exacto**: el archivo
+trae una hoja `Minor` dedicada (columnas Grupo/Nombre Electivo/Sección/
+Docente/Día/Clave/Curso), independiente de la hoja "Horario actual" de
+`03 - Datos de Entrada por Fases.xlsx` que usa `convertir_excel_fases.py`.
+Las 12 filas para 1MA-1MB (Jueves, Bloque 9-10) y 2MA-2MB (Viernes, Bloque
+5-6) coinciden **exactamente** — mismo día, mismo bloque, mismo docente por
+sección — con lo que ya extrajimos e implementamos como `AsignacionFija`.
+De paso, esta hoja confirma que el alcance de "Minor" es completo: existen
+otras ofertas "Minor" para 7°/8° básico, fuera de nuestros 8 cursos de
+Enseñanza Media, así que no falta nada por incorporar.
+
+**2) RCP.02 ("libre disposición") — cerrada, sin necesidad de mecanismo
+nuevo**. La reunión explicó la regla de negocio real: *"Para primer y
+segundo medio, los minors consumen 2 horas de las horas de libre
+disposición del curso (no las 6 totales); las demás horas de libre
+disposición se consideran ya distribuidas por el colegio según el plan
+curricular."* La hoja `BASES Curriculares` (bases MINEDUC oficiales, con
+JEC) confirma los números exactos para 1°/2° medio: Subtotal obligatorio
+= **36** horas/semana + Libre Disposición = **6** horas/semana = Total
+mínimo **42** — igual al tope físico que ya usa `max_bloques_dia`.
+
+Se hizo la reconciliación completa, asignatura por asignatura, contra las
+`cargas` reales de `colegio_real.json` (curso 1MA, ejemplo representativo
+de los 4 cursos 1°/2° medio):
+
+| Categoría MINEDUC (base) | Horas base | Cómo se cumple en los datos reales |
+|---|---|---|
+| Lengua y Literatura (6), Matemática (7), Historia (4), Orientación (1), Tecnología (2), Religión (2), Idioma extranjero (4) | 26 | `cargas` regulares, 1:1, sin diferencia |
+| Ciencias Naturales (6) | 6 | `cargas` regulares: Biología+Física+Química, 2h c/u |
+| Artes visuales o música (2) | 2 | Optativa (`ofertas_no_regulares`, ya modelada como franja) |
+| Educación física y salud (2 de las 4 reales) | 2 | `cargas` regulares (las otras 2h son "extra", ver abajo) |
+| **Subtotal obligatorio** | **36** | — |
+| Filosofía (extra, no exigida en 1°/2° medio) | 2 | `cargas` regulares |
+| Educación física extra (4 reales − 2 base) | 2 | `cargas` regulares |
+| Minor | 2 | `AsignacionFija` (§1.10) |
+| **Libre Disposición** | **6** | 2+2+2, sin resto sin explicar |
+| **Total** | **42** | = `max_bloques_dia` exacto |
+
+Cero horas sin explicar, cero doble conteo. Y el colegio ya hizo este
+mismo ejercicio en su propia hoja `Anál CargaCol vs BasesCurr`: compara
+"Carga colegio" contra "Bases Curriculares" para los 8 cursos y da
+**Delta = 0 en los 8** (1MA a 4MB) — solo hay diferencias en cursos de
+básica, fuera de nuestro alcance. Con esto, la pregunta 3 del documento de
+preguntas al profesor queda **resuelta**: no hace falta implementar un
+mecanismo formal de RCP.02 — cada hora de libre disposición ya tiene un
+mecanismo real que la cubre (regular, Optativa o `AsignacionFija`), tal
+como recomendó la reunión ("asumir lo definido en la planilla del colegio
+como dato de entrada para evitar restricciones innecesarias").
+
+Esto también deja obsoleta la hipótesis de §2.2 sobre la columna "Bloques
+habilitados para clases" — no hizo falta ese campo para cerrar RCP.02, así
+que no se implementó.
+
+**3) Confirmaciones directas de la reunión** (sin cambio de código, cierran
+preguntas abiertas):
+- Jefatura como "Bloque 0", contando en la jornada no lectiva/permanencia
+  del docente — exactamente el mecanismo ya implementado (§2.3, RLE.08).
+- Colación docente con la misma regla que estudiantil ("si tienen clases
+  antes y después de un bloque específico, se les asigna colación") — el
+  mismo criterio de racha/hueco que ya usa `completar._colacion_requerida_y_candidato`
+  (§1.9).
+- Colación no cuenta como jornada laboral/lectiva según la ley vigente,
+  se puede dejar sin restricción fuerte — ya resuelto como RLD.06 (§1.6).
+
+**4) Preguntas nuevas que quedaron anotadas** en
+`preguntas_reunion_profesor.md` para una próxima conversación (no
+implementadas todavía, deliberadamente):
+- La hoja `Optativos` muestra que, en el horario real actual, la Optativa
+  de 1°/2° medio **también** viene con día/bloque/docente ya fijos por
+  curso — misma forma que "Minor" antes de fijarlo. Hoy seguimos
+  modelándola como franja que decide Dsatur (consistente con RCP.03). No
+  se tocó sin confirmar con el profesor si debe pasar al mismo mecanismo
+  de `AsignacionFija`.
+- Nuestra modalidad `ofertas_no_regulares` llamada `"Plan diferenciado"`
+  en realidad corresponde a lo que el colegio llama **"Electivos"**
+  (`Elect-G1/G2/G3` en la hoja `Electivos`) — no a la categoría curricular
+  MINEDUC formal "Formación Diferenciada" (18h obligatorias dentro del
+  Subtotal de 3°/4° medio). Es una diferencia de nombres, no un bug — los
+  números ya calzan (`bloques_semanales=6` por grupo coincide exacto con
+  el patrón real de 3 sesiones/semana × 2 bloques que muestra la hoja
+  `Electivos`) — pero vale la pena aclarar la nomenclatura con el profesor
+  para no confundirla al comparar contra el documento formal.
+
+**Archivos**: `docs/documentacion colegios/00 - Programación Cursos +
+Remuneracion - 2026 - v21.xlsm` (nuevo, de referencia/validación — no lo
+lee el conversor), `preguntas_reunion_profesor.md` (preguntas 3 y 3b
+cerradas, 2 preguntas nuevas agregadas), esta sección.
+
+---
+
+### 1.12 Colación docente (RLD.03) — estricta a Bloque 7/8, sin fallback (corrige la decisión de §1.7, 25-ago-2026)
+
+**Instrucción explícita**: *"con respecto a la colación esa sí o sí va
+entre los bloques 7/8 y para [que] docentes cumplan con la cantidad de
+tiempo req[uerido] que son 300 min pueden optar por colación entre los
+bloques 7/8"* — sin excepción, ni para colación estudiantil (RJE.02, ya
+era así) ni para colación docente (RLD.03, que sí tenía un fallback desde
+§1.7).
+
+**Verificado contra el horario real completo** (`00 - Programación
+Cursos...xlsm`, hoja `PARRILLA SEMANAL POR CURSO`, con el detalle bloque a
+bloque de los 8 cursos, los 5 días): en absolutamente TODOS los casos —
+32 combinaciones (8 cursos × 4 días que aplica, viernes es un día corto
+sin colación) — la colación estudiantil cae en Bloque 7 O Bloque 8, nunca
+en otro período, nunca en ambos a la vez. Confirma que §1.7 tenía razón en
+la ventana (Bloque 7/8), pero la relajación ("cae a cualquier otro bloque
+si ambos preferidos están ocupados") nunca debió existir — el colegio real
+NUNCA lo necesita.
+
+**Corrección**: `completar._colacion_requerida_y_candidato` ya no cae a
+"cualquier otro período de clase libre" si Bloque 7 y Bloque 8 están
+ambos ocupados — busca únicamente dentro de `periodos_colacion_doc`. Si
+ninguno está libre, `candidato=None` (honesto: "sin colación posible" en
+vez de una colación en un bloque que el colegio real nunca usaría para
+eso).
+
+**Archivos**: `nucleo/completar.py`
+(`_colacion_requerida_y_candidato`), `tests/test_rld03_colacion_docente.py`
+(clase `TestPeriodosColacionDocEsPreferidoNoExclusivo` renombrada a
+`TestPeriodosColacionDocEsEstricto`, tests actualizados).
+
+---
+
+### 1.13 Intento de reforzar la reserva de Bloque 7/8 en construcción — probado y revertido (25-ago-2026)
+
+Con §1.12 ya estricto, quedaba la mitad más difícil: hacer que Nivel 2
+(`construccion._candidatos_validos`) reserve Bloque 7/8 con más fuerza,
+para que la colación fuera alcanzable en la PRÁCTICA (no solo permitida
+por definición) — la opción (b) de la pregunta 1 original.
+
+**Lo que se probó**: subir el peso de `reservado_colacion_est` y
+`riesgo_colacion_doc` de +1 a +10 en el cálculo de nivel, más una tercera
+señal nueva (`agota_colacion_est`, ×10): "colocar este bloque dejaría a
+algún curso en CERO periodos de colación estudiantil libres ese día" —
+computada recorriendo los nodos ya colocados que comparten el curso
+(precisión por curso, no la unión conservadora de vecinos por conflicto).
+
+**Resultado medido, sobre `colegio_real.json`, 20 semillas** (antes/después,
+mismo método que preguntas_reunion_profesor.md):
+
+| Métrica | Antes (§1.7, sin este cambio) | Con el refuerzo ×10 |
+|---|---|---|
+| RJE.02 (colación estudiantil) falla | 18/20 | **20/20** |
+| RCP.01 (currícula sin ubicar), cualquiera | 9/20 (solo Filosofía) | **20/20**, con 7-11 asignaturas distintas sin ubicar por semilla |
+
+Empeoró, no mejoró — y no por un bug de implementación (se verificó con
+el peso en 1, en vez de 10, y el problema seguía): la razón de fondo es
+que 1°/2° medio quedó con demanda EXACTAMENTE igual al tope físico tras
+fijar "Minor" (42=42, ver §1.11) — **sin ninguna holgura real**. En un
+sistema sin holgura, reforzar una preferencia en un lado (evitar Bloque
+7/8) no tiene dónde "ceder" sin empujar el problema a otro lado (otra
+asignatura, en el mismo bloque que ahora no puede usar). Ver §1.14 — esto
+es el mismo fenómeno, no dos problemas distintos.
+
+**Se revirtió por completo**: `_candidatos_validos` quedó exactamente
+como antes de este intento (nivel = `reservado_colacion_est` +
+`riesgo_colacion_doc`, ambos peso 1, sin la señal `agota_colacion_est`).
+Se deja documentado para no repetir el intento sin resolver primero
+§1.14 — la heurística de construcción no es el lugar para arreglar esto;
+hace falta presión de optimización real.
+
+**Archivos**: `nucleo/construccion.py` (revertido a estado previo a este
+intento; sin diff neto).
+
+---
+
+### 1.14 HALLAZGO MAYOR: fijar "Minor" dejó 1°/2° medio sin holgura — invalida las cifras de 18/20 y 9/20 anteriores como medida de calidad del heurístico
+
+**Contexto**: al investigar §1.13, se corrió el mismo chequeo empírico de
+20 semillas que originó las preguntas 1 y 2 de `preguntas_reunion_profesor.md`
+— pero esta vez SOBRE `colegio_real.json` ya con "Minor" fijo (§1.10), no
+sobre la versión con "Minor" excluido que se usó para esas cifras
+originales. El resultado, incluso SIN tocar nada de colación (revirtiendo
+completamente §1.12/§1.13, solo con el efecto de tener "Minor" fijo):
+
+| Métrica | Con "Minor" excluido (cifra original, §1.5) | Con "Minor" fijo (§1.10, estado actual) |
+|---|---|---|
+| RJE.02 (colación estudiantil) falla | 18/20 | **20/20** |
+| RCP.01 (currícula sin ubicar), cualquiera | 9/20 (solo Filosofía) | **20/20**, con hasta 11 asignaturas distintas sin ubicar por semilla (Religión, Tecnología, Educ. Física, Biología, Inglés, Consejo, Química, Física, Lenguaje, Matemáticas, Filosofía) |
+
+**Por qué pasa esto — no es un bug de "Minor", es la consecuencia
+aritmética directa y ya documentada de §1.11**: antes de fijar "Minor",
+1°/2° medio tenía demanda regular+Optativa ≈ 40 contra un tope físico de
+42 — 2 bloques de holgura real por curso. Al fijar "Minor" (2 bloques más
+por curso), la demanda pasa a ser EXACTAMENTE 42 = tope físico, sin
+ningún margen. Con cero holgura, un heurístico voraz sin backtracking
+(Dsatur + vector de prioridades aleatorio, sin ninguna optimización real)
+tiene que acertar la asignación PERFECTA — un solo bloque mal puesto en
+cualquier curso/asignatura dejà a OTRA asignatura sin dónde caer ese día.
+Eso explica por qué ahora fallan asignaturas completamente ajenas a
+"Minor" o a Filosofía (Religión, Tecnología, etc.) — no es que estén "más
+escasas" de docentes, es que ya no hay ningún margen de error en la
+construcción.
+
+**Esto NO significa que fijar "Minor" fue un error** — al contrario, §1.10
+y §1.11 probaron con evidencia dura (la hoja `Minor` real, la
+reconciliación `Anál CargaCol vs BasesCurr` con Delta=0) que el colegio
+real SÍ logra un horario factible con esta misma demanda exacta, todos los
+días. La conclusión correcta es la inversa: **las cifras "18/20" y "9/20"
+de las preguntas 1 y 2 ya no sirven como diagnóstico de qué tan buena es
+la heurística** — con demanda=tope exacto, CUALQUIER construcción de un
+solo intento sin presión de optimización real va a fallar casi siempre,
+sin importar qué tan bien esté escrita. La única forma real de saber si
+el problema es alcanzable en la práctica es correr la metaheurística de
+verdad (SBOA, con iteraciones reales) en vez de vectores aleatorios
+crudos — exactamente la pregunta 5 original, que pasa de "sería
+metodológicamente más prolijo" a "es la única forma de obtener una
+respuesta real" con este hallazgo.
+
+**Estado de SBOA — ya implementada, no hace falta escribir código
+nuevo**: se revisó `src/metaheuristics/Codes/SBOA.py` (algoritmo
+completo, interfaz estándar `iterarSBOA(maxIter, iter, dim, population,
+fitness, best, fo)`), `solver/domain_managers/horarios_escolares.py`
+(`HorariosEscolaresDomainManager.fo()` ya expone el contrato exacto que
+pide SBOA, `mh_name` por defecto es `"SBOA"`), y
+`src/util/json/experiments_config.json` (`horarios_escolares: true`,
+`mhs: ["SBOA"]`, `instancias.H_E: ["colegio_real"]`,
+`experimentos.H_E: {iteraciones: 300, poblacion: 40, num_experimentos: 1}`)
+— todo el cableado ya existe y está configurado para correr 300
+iteraciones × 40 individuos sobre `colegio_real`. Lo único que falta es
+que alguien del equipo ejecute `main.py` (o el flujo de
+`Scripts/crearBD.py` + `Scripts/poblarDB.py` + `main.py` si es la primera
+vez) — no es una tarea de código pendiente, es una corrida real pendiente.
+
+**Archivos**: ninguno modificado (hallazgo de investigación, sin cambio de
+código); actualiza el contexto de `preguntas_reunion_profesor.md`
+preguntas 1, 2 y 5.
+
+---
+
+### 1.15 Primera corrida real de SBOA sobre `colegio_real` (26-ago-2026) — confirma §1.14 con datos reales, no simulados
+
+El equipo corrió el experimento (`main.py`, `id_experimento=1`,
+`iter:100,pop:20`, terminó en ~12 min). Se recuperó el vector solución
+guardado en `resultados.db` y se recodificó con `decodificar()` +
+`auditar()` (código actual) para diagnosticar exactamente qué falló.
+
+**Resultado**: `factible=False`, fitness final = **83.505** (convergió
+del todo — `std_fitness=0` desde la iteración ~96/100, la población
+colapsó a un único punto antes de agotar las iteraciones). Descomposición
+exacta del fitness:
+
+| Componente | Valor | % del total |
+|---|---|---|
+| `Perm^Fis` (permanencia física real, no es violación) | 30.105 min | 36% |
+| RCP.01 — 4 asignaturas sin ubicar completas (10.000 c/u) | 40.000 | **48%** |
+| RLD.03 — 1 colación docente incumplida (2.000) | 2.000 | 2% |
+| RLD.02 — 1 violación de jornada laboral dura (3.000) | 3.000 | 4% |
+| Penalización blanda (RPE.02-05) | 8.400 | 10% |
+
+**RCP.01 (el 48% del fitness) — confirma §1.14 con una corrida real, no
+con vectores aleatorios**: las 4 asignaturas que quedaron sin ubicar son
+`Matemáticas@1MA` (3/7), `Educ. Física@1MB` (0/4), `Inglés@2MA` (0/4) y
+`Matemáticas@2MB` (3/7) — **las 4 en cursos de 1°/2° medio**, exactamente
+donde fijar "Minor" dejó la demanda en 42=42 (cero holgura). Que Educ.
+Física e Inglés hayan quedado en 0/4 (ni un solo bloque ubicado) es
+consistente con el mecanismo ya descrito: `construccion.colorear_dsatur`
+corta el intento para un nodo en cuanto no encuentra NINGÚN candidato y
+sigue con el resto — un nodo puede quedar completamente vacío si su turno
+en el orden de saturación llegó demasiado tarde, cuando ya no quedaba
+ningún bloque libre compatible con la disponibilidad de su docente. Con
+100 iteraciones × 20 individuos, SBOA converge por completo pero a un
+óptimo local que sigue arrastrando este problema — la metaheurística no
+tiene forma de "reparar" un bloque que el decodificador nunca pudo
+ubicar, solo puede intentar otro vector que decodifique distinto.
+
+**RLD.02 + RLD.03 sobre Camilo Aguilera — NO es un hallazgo nuevo,
+conecta con la pregunta 9 ya documentada**: el mismo docente aparece con
+`lectivo 540 min > 65% de 720 min contractual` (RLD.02, se excede por 72
+min) Y sin colación posible el Miércoles (RLD.03) — ambos son síntoma de
+la MISMA sobrecarga real de este docente, ya identificada antes de esta
+corrida (`preguntas_reunion_profesor.md` pregunta 9: "2 casos de
+sobrecarga real ya detectados: Andrés Hernández, Camilo Aguilera"). Esta
+corrida da un ejemplo concreto y reproducible para llevarle al profesor.
+
+**Qué hacer al respecto — opciones, no una sola respuesta correcta**:
+
+1. **Volver a correr con más presupuesto** (`experiments_config.json`
+   quedó en `iteraciones:100, poblacion:20` — se había subido a 300×40
+   antes, pero al momento de esta corrida el archivo ya tenía 100×20 de
+   nuevo). Con `std_fitness=0` ya en la iteración 96/100, más
+   iteraciones con la MISMA población de 20 probablemente no ayuden solas
+   (ya convergió) — subir la población (más diversidad) tiene más
+   posibilidades de escapar este óptimo local. También conviene subir
+   `num_experimentos` (hoy en 1) a varias corridas independientes: SBOA es
+   estocástico, y una sola corrida no dice si esto falla siempre o solo a
+   veces.
+2. **Si con más población/corridas sigue fallando siempre en RCP.01**: es
+   evidencia de que el decodificador (Dsatur, Nivel 2) necesita una
+   mejora real — no una heurística de prioridad más (§1.13 ya mostró que
+   eso empeora), sino backtracking genuino (deshacer una asignación
+   anterior cuando un nodo posterior queda sin ningún candidato), un
+   cambio de arquitectura más grande que no se intentó todavía.
+3. **Camilo Aguilera (RLD.02/RLD.03)**: llevarle la pregunta 9 al profesor
+   con este ejemplo concreto — si confirma que puede ampliarse su jornada
+   contractual (las "4 horas de libre disposición institucional"
+   mencionadas en la reunión), este par de violaciones específicas
+   debería desaparecer sin tocar código.
+
+**Archivos**: ninguno modificado (análisis de un resultado ya corrido).
+
+---
+
+### 1.16 Camilo Aguilera en el horario REAL — bien distribuido; el bug estaba en Nivel 1, no en los datos (26-ago-2026)
+
+Se buscó a "Camilo Aguilera" en toda la hoja `PARRILLA SEMANAL POR CURSO`
+y en `Electivos` del Excel nuevo, para responder: ¿el colegio real lo
+sobrecarga, o es nuestro solver el que lo hace mal?
+
+**Su carga REAL completa** (Filosofía regular + su sección de la franja):
+
+| Actividad | Cursos/sección | Bloques/semana | Minutos |
+|---|---|---|---|
+| Filosofía regular | 3MB (Miércoles B5-6), 4MA (Miércoles B1-2) | 4 | 180 |
+| "Plan diferenciado G3 - Filosofía Política" (su sección — hay OTRA sección paralela con Daisy Aguirre, mismo horario, para el resto de los estudiantes) | 3MA/3MB/4MA/4MB combinados | 6 | 270 |
+| **Total real** | | **10** | **450** |
+
+Su `jornada_contractual_min = 720` (dedicación parcial, solo disponible
+Martes/Miércoles/Jueves) → tope RLD.02 = 65% × 720 = **468 min**. El
+horario real lo deja en **450 ≤ 468** — cumple, con solo 18 min de
+margen, pero cumple. **El colegio SÍ lo distribuye bien.**
+
+**Por qué nuestra corrida de SBOA (§1.15) lo dejó en 540 min (violando
+RLD.02)**: revisando `construccion.asignar_docentes` (Nivel 1, GAP
+greedy que decide qué docente dicta cada asignatura regular), el balance
+de carga (`carga_actual`) es puramente por CANTIDAD DE BLOQUES, nunca por
+jornada contractual — y ni siquiera sabe que un docente ya tiene bloques
+comprometidos por una franja fija (`ofertas_no_regulares`). Camilo
+Aguilera es habilitado, junto con Daisy Aguirre
+(`jornada_contractual_min=1920`, jornada completa), para dictar Filosofía
+regular en LOS 8 cursos — nada en el algoritmo le impide terminar con más
+de sus 2 cursos reales si el vector de prioridades lo favorece, aunque
+eso le exceda su 65%.
+
+**Corrección**: antes de elegir el mejor candidato para cada carga
+regular, se descartan los habilitados para quienes esta carga superaría
+`psi_proporcion_lectiva × jornada_contractual_min` (sumando lo que ya
+tienen comprometido por franjas/`AsignacionFija` + cargas regulares ya
+asignadas) — salvo que ESO deje la lista vacía (ahí se usa la lista
+completa: limitación real de dotación, no algo que Nivel 1 pueda
+resolver solo). El balance por cantidad de bloques (para desempatar entre
+los que sí caben) se deja sin tocar.
+
+**Resultado verificado** (20 semillas, `colegio_real.json`, antes/después):
+
+| Métrica | Antes | Después |
+|---|---|---|
+| RLD.02 (cualquier docente) | 20/20 | **0/20** |
+| RLD.02 específico Camilo Aguilera | 20/20 | **0/20** |
+| RLD.03 (colación docente) | 20/20 | **12/20** (mejoró de rebote) |
+| RJE.02 (colación estudiantil) | 18/20 | 20/20 |
+| RCP.01 (currícula sin ubicar) | 19/20 | 20/20 |
+| fitness promedio | 83.561 | 125.088 |
+
+**Lectura honesta**: RLD.02 queda resuelto de verdad (era el objetivo) y
+RLD.03 mejora de rebote (docentes menos sobrecargados en general dejan
+más margen para colación). Pero RJE.02/RCP.01 — ya en 18-19/20 ANTES de
+este cambio, por la holgura cero de §1.14 — empeoran levemente: al
+descartar candidatos por RLD.02, quedan menos opciones disponibles para
+otras asignaturas, y sin ninguna holgura real eso a veces empuja el
+problema a otro lado. No es motivo para revertir (RLD.02 es una
+restricción dura real, y arreglarla bien vale más que el fitness
+agregado bajo vectores aleatorios) — pero sí es la misma conclusión de
+§1.14: sin una corrida real de SBOA con presión de optimización de
+verdad, cualquier ganancia en una restricción dura puede aparecer como
+pérdida en otra bajo un solo intento sin optimizar.
+
+**Archivos**: `nucleo/construccion.py` (`asignar_docentes`).
+
+---
+
+### 1.17 HALLAZGO MAYOR: bug real explica por qué 1°/2° medio SIEMPRE tenía exactamente 4 bloques sin ubicar (26-ago-2026)
+
+**Contexto**: el usuario, tras varias corridas propias, notó un patrón raro:
+1°/2° medio quedaba siempre con bloques libres/sin ubicar, 3°/4° medio
+nunca. Se verificó con datos reales (no solo con el vector guardado en
+BD): sobre 15 semillas aleatorias, **1MA/1MB/2MA/2MB quedaban con
+EXACTAMENTE 4 bloques sin ubicar cada uno, en las 15/15 semillas, sin una
+sola excepción** — 3MA/3MB/4MA/4MB, en cambio, quedaban en 0 (14/15) o 1
+(1/15). Ese nivel de consistencia (ni una vez varía, pase lo que pase con
+el vector de prioridades) es la señal de que no es mala suerte del
+heurístico — es un límite estructural real, y efectivamente lo era: un
+bug.
+
+**El bug**: en `colorear_dsatur`, al sembrar `ocupacion_curso_dia` (el
+contador que usa RJE.01/`max_bloques_dia` para saber cuánto le queda
+disponible a un curso ese día) con las `asignaciones_fijas` de "Minor",
+el código sumaba **+1 por cada FILA** de `asignaciones_fijas`, no por
+(curso,día,orden) DISTINTO. "Minor" en 1°/2° medio siempre tiene 3
+secciones paralelas (G1/G2/G3, ver §1.10) en el MISMO (día,orden) — así
+que 1MA/1MB, con Minor los jueves en 2 bloques × 3 secciones = 6 filas,
+veían su contador de Jueves arrancar en **6** en vez de **2** (el número
+real de bloques distintos que Minor ocupa). Esas 4 unidades de sobra
+(6-2=4) le restaban 4 bloques de capacidad real a Jueves para 1MA/1MB —
+exactamente el mismo mecanismo para 2MA/2MB con Minor los viernes (6 en
+vez de 2), agravado ahí porque Viernes solo tiene 6 bloques de tope en
+total. 3°/4° medio no tiene Minor (solo Optativa/Electivo, que no pasa
+por `asignaciones_fijas`), así que nunca activaba este bug — de ahí la
+asimetría exacta que notó el usuario.
+
+**Corrección**: se cuenta por (curso,día,orden) DISTINCTO — mismo
+criterio que ya usaba correctamente el set `bloques_fijos` (y que
+`chequeo_factibilidad_necesaria` ya usaba bien desde §1.10; el bug estaba
+únicamente en esta siembra de `colorear_dsatur`, no en el chequeo de
+pre-vuelo, que por eso nunca lo detectó).
+
+**Resultado verificado** (mismas 15/20 semillas, `colegio_real.json`,
+antes/después — sin tocar nada de colación ni de RLD.02, cambio aislado):
+
+| Métrica | Antes | Después |
+|---|---|---|
+| Bloques libres 1MA/1MB/2MA/2MB (de 15 semillas) | **4 en 15/15** | **0 en 14/15**, 1 en la restante |
+| RCP.01 (currícula sin ubicar) | 20/20 | **1/20** |
+| RLD.02 (ya resuelto en §1.16) | 0/20 | 0/20 (sin cambio, ya estaba bien) |
+| RLD.03 (colación docente) | 12/20 | 12/20 (sin cambio, no relacionado) |
+| RJE.02 (colación estudiantil) | 20/20 | 20/20 (sin cambio — problema aparte, ver §1.13) |
+| fitness promedio | 125.088 | **57.310** (-54%) |
+
+RCP.01 (currícula sin ubicar) prácticamente desaparece: de fallar en
+TODAS las semillas a fallar en 1 de 20. Este era, con mucha diferencia, el
+problema más grave de todos los identificados hoy — más que la holgura
+cero en sí (que sigue existiendo matemáticamente, 42=42), lo que la hacía
+imposible de navegar en la práctica era este bug, que le restaba margen
+real que sí existía.
+
+**Test de regresión**: se armó un caso mínimo (1 curso, 3 secciones
+paralelas de Minor en el mismo bloque, 1 carga regular que debe usar los
+3 bloques restantes del día) y se confirmó que falla con el código viejo
+(1/3 bloques ubicados en 10/10 semillas) y pasa con la corrección (3/3).
+
+**Lo que queda pendiente** (sin relación con este bug): RJE.02 (colación
+estudiantil) sigue fallando en 20/20 — es el problema que ya se investigó
+y revirtió en §1.13 (reforzar la reserva de Bloque 7/8 empeoraba las
+cosas). Con la holgura real restaurada por este fix, vale la pena
+reconsiderar si un refuerzo similar ahora se comporta distinto — no se
+volvió a intentar todavía.
+
+**Archivos**: `nucleo/construccion.py` (`colorear_dsatur`),
+`tests/test_asignacion_fija_minor.py` (clase
+`TestSeccionesParalelasNoAgotanElTopeDiario`, nueva).
+
+---
+
+### 1.18 Primera solución 100% FACTIBLE de `colegio_real` (26-ago-2026)
+
+Con los fixes de §1.16 (RLD.02) y §1.17 (bug de holgura) ya aplicados, y
+`experiments_config.json` en `iteraciones:150, poblacion:40` (subido
+desde 100×20), el equipo corrió SBOA de nuevo (`id_experimento=1`,
+terminó en 2151 s ≈ 35.8 min). Se recuperó el vector y se recodificó con
+el código actual:
+
+- **`factible = True`.** Los 19 hallazgos de auditoría: 17 OK, 2
+  informativos (RPE.01-05, RCP.04), **0 VIOLADA**.
+- `bloques_sin_ubicar = 0`, `colaciones_incumplidas = 0`,
+  `colaciones_est_incumplidas = 0`, `violaciones_jornada_laboral = 0`.
+- Los 8 cursos quedan en **42/42 bloques usados, 0 libres** — utilización
+  perfecta, sin excepción.
+- `fitness = 33.740` = 26.830 (Perm^Fis, costo real) + 0 (penalización
+  dura) + 6.910 (blanda, preferencias RPE, no afecta factibilidad).
+
+Es la primera solución completamente factible de `colegio_real.json` en
+toda la sesión — confirma que, con los bugs corregidos y presión de
+optimización real (no vectores aleatorios crudos), el solver SÍ llega a
+lo que el colegio ya logra a mano. Buen candidato para usar como
+referencia/línea base de aquí en adelante; se puede exportar a Excel
+legible por curso/docente con `io/exportar_excel.py`
+(`exportar_curso_excel`/`exportar_docente_excel`) si hace falta
+inspeccionarlo visualmente o compararlo celda a celda contra el horario
+real.
+
+**Archivos**: ninguno modificado (análisis de un resultado ya corrido).
+
+---
+
 ## 2. Investigado y dejado tal como está (con razón concreta)
 
-### 2.1 RLD.06 (recreo mínimo semanal) — sigue blanda
+### 2.1 (resuelta — ver §1.6) RLD.06 (recreo mínimo semanal)
+
+Ver §1.6 más abajo. El diagnóstico original en esta sección (que forzar
+dura la fórmula proporcional era inviable — depende de la topología del
+horario construido, no de un dato) sigue siendo correcto como análisis; lo
+que cambió es la decisión de equipo sobre qué gobierna realmente el
+cumplimiento de RLD.06.
+
+<!-- Investigación original (agosto 2026), dejada para contexto histórico -->
+
+#### Investigación original
 
 El documento la lista "Tipo: Dura", pero a diferencia de RLD.02, **acá "n"
 no ayuda en nada**: RLD.06 compara `T_R` (recreo REALMENTE acreditado —
@@ -270,10 +1019,20 @@ Es un cambio de la heurística de construcción, no de datos — requiere
 diseño y pruebas propias, por eso queda como sugerencia y no como cambio
 directo.
 
-### 2.2 RCP.02 (carga semanal total + horas de libre disposición) — no implementada, pero hay dato real sin usar
+### 2.2 (resuelta — ver §1.11) RCP.02 (carga semanal total + horas de libre disposición)
 
-Confirmado: sigue sin implementarse (coincide con lo ya documentado en
-`solverImplementacion.md` §5.3).
+Ver §1.11 más arriba: la reunión con el profesor guía (25-ago-2026) trajo
+las bases curriculares oficiales y la propia reconciliación del colegio
+(`Anál CargaCol vs BasesCurr`, Delta=0 en los 8 cursos de Enseñanza Media),
+que cierran esto sin necesidad de ningún mecanismo nuevo. La hipótesis de
+la columna "Bloques habilitados para clases" (más abajo) quedó descartada
+como innecesaria para este cierre — se deja el resto de esta sección para
+contexto histórico de la investigación original.
+
+<!-- Investigación original (agosto 2026), dejada para contexto histórico -->
+
+Confirmado en su momento: seguía sin implementarse (coincide con lo ya
+documentado en `solverImplementacion.md` §5.3).
 
 **Actualización (post §1.5)**: parte de lo que motivó investigar esta
 restricción era un sobrecupo aparente de 46 vs. 42 bloques/semana en
@@ -347,6 +1106,15 @@ fuente completo (fuera de este extracto) sí define "Jefatura"/Bloque 0 en
 alguna otra sección (conjuntos/parámetros), valdría la pena confirmarlo
 para cerrar la duda.
 
+**Actualización (reunión 25-ago-2026)**: el profesor guía confirmó
+verbalmente el mismo mecanismo — "Jefatura u otras funciones
+administrativas se recomendó tratarlas como 'bloque 0' y considerarlas
+dentro de la jornada no lectiva/permanencia del profesor" — exactamente lo
+que ya implementamos. No es la cita del documento formal que se pedía acá,
+pero es una confirmación directa del autor del modelo; se deja la duda
+original igual, por si en algún momento vale la pena tener también la
+referencia escrita.
+
 ### 2.4 RLE.06 no se aplica formalmente a recreo (B) ni a colación docente (Col^Doc)
 
 El documento pide `B_{d,s,p} ≤ Disp` y `Col^Doc_{d,s,p} ≤ Disp` como
@@ -358,6 +1126,11 @@ colación" en ningún lado del Excel, así que agregar el chequeo no tendría
 ningún dato real contra el cual fallar (sería una validación
 permanentemente vacía). Se deja como nota de bajo riesgo, no como
 sugerencia activa.
+
+**Actualización (reunión 25-ago-2026)**: consistente con no perseguir este
+dato — la recomendación explícita fue que la colación "en la planilla se
+puede dejar en blanco y no computarla como restricción fuerte". Refuerza
+la decisión de no pedir este dato al colegio.
 
 ### 2.5 Hoja "Colación docente" (84 filas) — dato real sin usar, decisión de diseño pendiente
 
@@ -396,13 +1169,38 @@ algo que nunca importa. Se deja sin tocar por ahora (bajo riesgo de romper
 la heurística de prevención, ya validada con 60 semillas) — cambiarlo es
 una limpieza de código, no una corrección de comportamiento.
 
+### 2.7 Compactación real de un docente a través de distintas asignaturas/cursos — PENDIENTE, sin implementar (22-ago-2026)
+
+**Encontrado** (caso real: Juana Gómez con clases en Bloque 1, 5 y 9 el
+mismo día, con "Libre" real entre medio): ni RPE.04 ni `_elegir_color`
+garantizan que las clases de un MISMO docente en asignaturas/cursos
+DISTINTOS queden compactas:
+
+- `_penalizacion_rpe04` (`rpe.py`) opera por **nodo** (una carga = un
+  curso+asignatura) — evalúa si "Matemáticas en 1MA" queda en bloques
+  seguidos, pero no sabe nada de las otras cargas del mismo docente ese
+  día.
+- `_elegir_color` (`construccion.py`) sí calcula una puntuación de
+  compactación (distancia a bloques ya ocupados del docente ese día), pero
+  solo la usa para **ordenar** candidatos — la elección real depende del
+  valor de prioridad del vector en esa posición, que puede seleccionar el
+  candidato **menos** compacto de la lista ordenada.
+
+Lo único que empuja hacia compactación real es `Perm_Fis` en el fitness —
+una señal agregada y global, no dirigida. **Decisión del usuario: dejarlo
+pendiente por ahora**, sin tocar código. Posible camino a futuro (no
+decidido): que `_elegir_color` fuerce el candidato más compacto entre
+empates, en vez de dejarlo a la prioridad — simétrico al mismo cambio que
+ya se consideró para RLD.06 antes de decidir que ese caso se resolvía por
+otra vía.
+
 ---
 
 ## 3. Cómo verificar todo esto
 
 ```bash
 cd src
-python -m pytest ../tests/ -q                                    # 289 tests, todos deberían pasar
+python -m pytest ../tests/ -q                                    # 299 tests, todos deberían pasar
 python -m problem.horarios_escolares.convertir_excel_fases       # regenera colegio_real.json con los fixes
 python -m problem.horarios_escolares.auditar_resultado --instancia colegio_real   # sobre un experimento ya corrido
 ```
@@ -422,3 +1220,10 @@ python -m problem.horarios_escolares.auditar_resultado --instancia colegio_real 
 | `tests/test_rld03_colacion_docente.py` | Tests nuevos para el fix de RLD.03 |
 | `tests/test_auditoria.py` | Test de RLD.02 actualizado (inyección directa en vez de depender de una semilla) |
 | `tests/test_chequeo_periodos_colacion.py` | Tests nuevos para el chequeo RLE.05 (§1.4) |
+| `src/problem/horarios_escolares/nucleo/jornada_laboral.py` | RLD.06 resuelta (§1.6): pasa a dura/garantizada, función nueva `detalle_recreo_legal()` informativa |
+| `src/problem/horarios_escolares/nucleo/objetivo.py` | `Diagnostico.detalle_recreo_legal` nuevo |
+| `src/problem/horarios_escolares/nucleo/auditoria.py` | Hallazgo RLD.06 reconstruido aparte del loop genérico (§1.6) |
+| `tests/test_rld06_recreo_informativo.py` | Tests nuevos para RLD.06 (§1.6, archivo nuevo) |
+| `src/problem/horarios_escolares/convertir_excel_fases.py` | Captura la Observación "colación" de Periodos → `periodos_colacion_doc` real (§1.7) |
+| `src/problem/horarios_escolares/nucleo/completar.py` | `_colacion_requerida_y_candidato` con fallback (Bloque 7/8 preferido, no exclusivo) (§1.7) |
+| `tests/test_rld03_colacion_docente.py` | 3 tests nuevos: `TestPeriodosColacionDocEsPreferidoNoExclusivo` (§1.7); 4 tests existentes reescritos con escenarios de racha genuinamente continua (§1.9) |

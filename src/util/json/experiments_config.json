@@ -18,7 +18,7 @@
         "modo_terminacion": "iter",
         "max_fe": null,
         "H_E": {
-            "iteraciones": 300,
+            "iteraciones": 150,
             "poblacion": 40,
             "num_experimentos": 1
         }

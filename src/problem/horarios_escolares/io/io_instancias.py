@@ -59,6 +59,7 @@ import os
 from typing import List
 
 from problem.horarios_escolares.instancia import (
+    AsignacionFija,
     CargaCurricular,
     Curso,
     Docente,
@@ -123,6 +124,17 @@ def instancia_a_dict(instancia: Instancia) -> dict:
         for p in instancia.periodos
     ]
 
+    asignaciones_fijas = [
+        {
+            "cursos": list(af.cursos),
+            "dia": af.dia,
+            "orden": af.orden,
+            "asignatura": af.asignatura,
+            "docente": af.docente,
+        }
+        for af in instancia.asignaciones_fijas
+    ]
+
     return {
         "dias": instancia.dias,
         "periodos": periodos,
@@ -131,6 +143,7 @@ def instancia_a_dict(instancia: Instancia) -> dict:
         "cargas": cargas,
         "jefatura": dict(instancia.jefatura),
         "ofertas_no_regulares": ofertas_no_regulares,
+        "asignaciones_fijas": asignaciones_fijas,
         "theta_colacion_doc_min": instancia.theta_colacion_doc_min,
         "duracion_colacion_doc_min": instancia.duracion_colacion_doc_min,
         "periodos_colacion_doc": list(instancia.periodos_colacion_doc),
@@ -205,6 +218,17 @@ def dict_a_instancia(data: dict) -> Instancia:
         for o in data.get("ofertas_no_regulares", [])
     ]
 
+    asignaciones_fijas = [
+        AsignacionFija(
+            cursos=tuple(af["cursos"]),
+            dia=af["dia"],
+            orden=af["orden"],
+            asignatura=af["asignatura"],
+            docente=af["docente"],
+        )
+        for af in data.get("asignaciones_fijas", [])
+    ]
+
     kwargs = dict(
         dias=dias,
         periodos=periodos,
@@ -213,6 +237,7 @@ def dict_a_instancia(data: dict) -> Instancia:
         cargas=cargas,
         jefatura=dict(data.get("jefatura", {})),
         ofertas_no_regulares=ofertas_no_regulares,
+        asignaciones_fijas=tuple(asignaciones_fijas),
         theta_colacion_doc_min=data.get("theta_colacion_doc_min", 300),
         duracion_colacion_doc_min=data.get("duracion_colacion_doc_min", 45),
         periodos_colacion_doc=tuple(data.get("periodos_colacion_doc", [])),

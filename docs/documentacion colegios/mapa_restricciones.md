@@ -71,9 +71,9 @@ del bucle de optimización.
 ```mermaid
 pie showData
     title 31 familias de restricciones
-    "✅ Fiel / garantizada (21)" : 21
+    "✅ Fiel / garantizada (22)" : 22
     "⚠️ Adaptada (8)" : 8
-    "🔴 Pendiente (2)" : 2
+    "🔴 Pendiente (1)" : 1
 ```
 
 ---
@@ -118,10 +118,10 @@ pie showData
 |---|---|:---:|:---:|---|
 | RLD.01 | Jornada máxima semanal | Dura | ✅ | `nucleo/jornada_laboral.py` |
 | RLD.02 | Proporción lectiva ≤ 65% | Dura | ✅ | `nucleo/jornada_laboral.py` — corregida agosto 2026 (techo contractual, no lo agendado) |
-| RLD.03 | Colación docente por continuidad | Dura | ✅ | `nucleo/construccion.py` (prevención) + `nucleo/completar.py` (asignación) — bug corregido agosto 2026 |
+| RLD.03 | Colación docente por continuidad | Dura | ✅ | `nucleo/construccion.py` (prevención) + `nucleo/completar.py` (asignación) — 2 bugs corregidos agosto 2026, el segundo el 22-ago (racha genuinamente continua, no el span completo del día — ver `sugerencias_y_cambios.md` §1.9). Con la definición correcta, se dispara muy poco hoy: la heurística de construcción rara vez deja a un docente empaquetado sin huecos en 300+ min seguidos (conecta con §2.7, compactación). |
 | RLD.04 | Recreo docente intermedio | Dura | ✅ | `nucleo/completar.py` → `es_intermedio` |
 | RLD.05 | Tope diario de permanencia | Dura | ✅ | `nucleo/jornada_laboral.py` |
-| RLD.06 | Recreo mínimo semanal | Dura | 🔴 | sigue blanda — depende de topología del horario, no de un dato (ver `sugerencias_y_cambios.md` §2.1) |
+| RLD.06 | Recreo mínimo semanal | Dura | ✅ | resuelta 22-ago-2026: la gobierna el horario propio del colegio (20/15 min), garantizada por construcción igual que RLD.04 — la fórmula legal se sigue calculando solo como referencia informativa (`jornada_laboral.detalle_recreo_legal`, ver `sugerencias_y_cambios.md` §1.6) |
 | RLD.07 | Semántica primer/último/huecos | Dura | ⚠️ | cálculo directo de `Span`, sin variables auxiliares (válido: no hay solver LP que pueda "hacer trampa") |
 
 ## 7. RPE — Políticas del Establecimiento (5, blandas — coincide con el documento)
@@ -138,17 +138,17 @@ pie showData
 
 ## 8. Cómo llegar al 100% — plan concreto por restricción
 
-**10 restricciones (de 31) no quedaron ✅ fiel/garantizada: 8 ⚠️ adaptadas
-y 2 🔴 pendientes.** De esas 8 ⚠️, **5 ya están efectivamente
+**9 restricciones (de 31) no quedaron ✅ fiel/garantizada: 8 ⚠️ adaptadas
+y 1 🔴 pendiente (RCP.02).** De esas 8 ⚠️, **5 ya están efectivamente
 satisfechas** y no necesitan ningún cambio de código (RLE.03, RLE.04,
 RLE.09, RLE.10, RLD.07) — quedaron ⚠️ solo porque el mecanismo es distinto
 al MILP original (sin variable auxiliar `Y`/`u`/`Huec`), no porque falte
 algo; ver §"ya están al 100% en efecto" más abajo. Las otras 3 ⚠️
-(RLE.06, RLE.08, RPE.01) y las 2 🔴 (RCP.02, RLD.06) sí tienen algo
-puntual — un camino concreto para llegar a ✅, o una razón documentada de
-por qué no corresponde forzarlo. Mapa de esfuerzo vs. impacto de esas 5
-con algo pendiente (las 5 "ya al 100%" no entran acá, no tienen nada que
-priorizar):
+(RLE.06, RLE.08, RPE.01) y el 🔴 (RCP.02) sí tienen algo puntual — un
+camino concreto para llegar a ✅, o una razón documentada de por qué no
+corresponde forzarlo. RLD.06 se resolvió el 22-ago-2026 (ver arriba) y ya
+no entra en este mapa de pendientes. Mapa de esfuerzo vs. impacto de lo
+que queda (las 5 "ya al 100%" no entran acá, no tienen nada que priorizar):
 
 ```mermaid
 quadrantChart
@@ -163,7 +163,6 @@ quadrantChart
     "RLE.06 Disp en B/Col-Doc": [0.15, 0.12]
     "RPE.01 formalizar término": [0.2, 0.3]
     "RCP.02 libre disposición": [0.5, 0.78]
-    "RLD.06 recreo mínimo dura": [0.78, 0.85]
 ```
 
 ### 🔴 RCP.02 — Carga semanal total + libre disposición (no implementada)
@@ -189,29 +188,18 @@ altísima probabilidad, la hora de libre disposición.
 5. Test de regresión: una instancia sintética con libre disposición > 0
    donde el total NO cuadre, y confirmar que el chequeo lo detecta.
 
-### 🔴 RLD.06 — Recreo mínimo semanal (sigue blanda)
+### ✅ RLD.06 — Recreo mínimo semanal (resuelta 22-ago-2026)
 
-A diferencia de RCP.02, esto no es un dato faltante — es que
-`construccion._elegir_color`/`_candidatos_validos` no tienen ningún
-criterio que prefiera bloques pegados a un recreo para docentes de carga
-liviana.
-
-1. Agregar un nivel de preferencia adicional en `_candidatos_validos`
-   (mismo patrón ya usado para RJE.02/RLD.03: niveles 0/1/2 según qué tan
-   "riesgoso" es cada candidato) — acá el riesgo sería "deja al docente
-   sin ningún bloque adyacente a un recreo ese día".
-2. Medir el efecto empíricamente **igual que se hizo con RLD.03**: correr
-   N semillas antes/después sobre `colegio_real` y las familias, contar
-   cuántas violaciones de RLD.06 quedan.
-3. Si baja a un nivel razonable (mismo estándar ya usado para "familia
-   fácil": ≥85% de factibilidad), promover a dura. Si sigue siendo
-   estructuralmente inalcanzable para ciertos docentes (carga tan liviana
-   que ningún bloque del día linda con un recreo), documentarlo como
-   limitación real de datos — igual que ya se hizo con Camilo
-   Aguilera/Andrés Hernández en RLD.03.
-4. **Riesgo a vigilar**: este cambio compite con RPE.01/RPE.04
-   (compactación, continuidad) — conviene revalidar la suite completa y
-   comparar el fitness promedio antes/después, no solo la factibilidad.
+Se descartó la vía de "enseñarle a `_elegir_color` a preferir bloques
+pegados a un recreo" (cambio de heurística de construcción, alto esfuerzo)
+a favor de una decisión de equipo más simple: el colegio se rige
+exclusivamente por su propio horario de recreos, fijo (20 y 15 minutos) —
+eso es exactamente lo que RLD.04 ya garantiza por construcción, así que
+RLD.06 pasa a dura/garantizada por el mismo mecanismo. La fórmula legal
+proporcional NO se eliminó — se sigue calculando en
+`jornada_laboral.detalle_recreo_legal()`, expuesta como referencia
+informativa (no bloquea ni penaliza). Detalle completo en
+`sugerencias_y_cambios.md` §1.6.
 
 ### ⚠️ RPE.01 — Formalizar el término explícito (mejora de fidelidad, no de comportamiento)
 

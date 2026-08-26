@@ -215,6 +215,19 @@ def chequeo_factibilidad_necesaria(instancia: Instancia) -> ChequeoFactibilidad:
         for c in cursos_por_grupo[grupo]:
             demanda_por_curso[c] = demanda_por_curso.get(c, 0) + demanda
 
+    # 3b) Asignaciones fijas exógenas ("Minor", etc.) — cuentan contra el
+    # tope semanal del curso por (día, orden) DISTINTO ocupado, no por
+    # cantidad de filas: varias ofertas (ej. "Minor G1/G2/G3") pueden ser
+    # alternativas simultáneas en el MISMO (día, orden) para el mismo par de
+    # cursos — son secciones paralelas, no bloques adicionales — así que se
+    # deduplican igual que ``bloques_fijos`` en ``construccion.py``.
+    bloques_fijos_por_curso: Dict[str, set] = {}
+    for af in instancia.asignaciones_fijas:
+        for c in af.cursos:
+            bloques_fijos_por_curso.setdefault(c, set()).add((af.dia, af.orden))
+    for c, bloques in bloques_fijos_por_curso.items():
+        demanda_por_curso[c] = demanda_por_curso.get(c, 0) + len(bloques)
+
     for codigo, demanda in demanda_por_curso.items():
         if demanda > total_bloques_semana:
             problemas.append(

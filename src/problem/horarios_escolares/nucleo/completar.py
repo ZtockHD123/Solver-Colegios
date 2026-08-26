@@ -115,38 +115,100 @@ def completar_grupo_b(instancia: Instancia, resultado: ResultadoConstruccion) ->
 
 
 def _colacion_requerida_y_candidato(instancia, docente, dia, resultado, grupo_b):
-    """RLD.03: mide el tramo [primer período activo, último período activo]
-    del docente ese día (activo = v/clase ya asignada o B/recreo docente ya
-    marcado — la misma definición de "presente" que usa ``Span_{d,s}`` en
-    ``objetivo.py``). Si ese tramo completo dura ≥ Θ, la jornada exige una
-    interrupción: se busca CUALQUIER período dentro de ese mismo tramo que
-    haya quedado libre (sin clase ni recreo) y esté habilitado para
-    colación (``periodos_colacion_doc``) — ese es el corte válido, esté
-    donde esté dentro del tramo, no necesariamente pegado a un extremo.
+    """RLD.03 — decisión de equipo, 22-ago-2026: ``necesita_colacion`` se
+    determina sobre ventanas GENUINAMENTE continuas de actividad laboral
+    docente (``v`` + ``B``/recreo intermedio), cortando en cualquier
+    período realmente libre — no sobre el span completo
+    [primer activo, último activo] del día (que puede contener varios
+    huecos reales y de hecho varias rachas separadas más cortas). Ver
+    Documentacion_Proyecto.md, definición de $I_{p,q}$: "no opera sobre el
+    total diario acumulado". Bug real corregido: la versión anterior media
+    el span completo (mismo criterio que ``Span_{d,s}``), lo que exigía
+    colación en días donde ninguna racha individual llegaba a Θ=300 min —
+    confirmado con datos reales de ``colegio_real.json`` (ej. Alonso
+    Tapia, huecos genuinos dentro de su span que antes se ignoraban).
 
-    Retorna (necesita_colacion: bool, candidato: Optional[int]). Si el
-    tramo no llega a Θ, ``necesita_colacion`` es False (nada que buscar).
-    Si llega a Θ y no hay ningún período libre en todo el tramo (jornada
-    100% ocupada de punta a punta), ``candidato`` es None — limitación real
-    de los datos (disponibilidad del docente ya viene empaquetada), no una
-    falla del algoritmo."""
+    La búsqueda del CANDIDATO sigue sin estar acotada a la racha
+    específica que disparó la exigencia — el documento define
+    ``P^{Col-Doc}`` (Bloque 7/8) como el conjunto de períodos elegibles
+    para TODO el día, no por ventana — así que se busca en todo el tramo
+    [primer activo, último activo], igual que antes.
+
+    Retorna (necesita_colacion: bool, candidato: Optional[int]). Si
+    ninguna racha llega a Θ, ``necesita_colacion`` es False. Si alguna
+    llega y ninguno de los ``periodos_colacion_doc`` está libre ese día,
+    ``candidato`` es None.
+
+    ``periodos_colacion_doc`` (Bloque 7/Bloque 8) es ESTRICTO, sin
+    fallback — decisión de equipo, 25-ago-2026, corrigiendo la de
+    22-ago-2026 (que caía a cualquier otro período de clase libre si el
+    docente estaba ocupado en ambos): confirmado contra el horario real
+    completo (``00 - Programación Cursos...xlsm``, hoja ``PARRILLA SEMANAL
+    POR CURSO``) que la colación docente SIEMPRE cae en Bloque 7/8, en los
+    8 cursos, todos los días que aplica, sin una sola excepción — igual que
+    la colación estudiantil (RJE.02). Si ``candidato`` sale ``None`` acá,
+    es porque Nivel 2 (``construccion._candidatos_validos``) no logró
+    dejar ninguno de los dos libre — un defecto real de la heurística de
+    construcción a corregir ahí, no algo que este fallback deba disimular
+    usando un bloque que el colegio nunca usaría para colación."""
     ordenes = [p.orden for p in instancia.periodos]
+    ocupados_clase = {o for o in ordenes if (docente, dia, o) in resultado.ocupacion_docente}
+    if not ocupados_clase:
+        return False, None
+
+    # activo[o]: mismo criterio que construccion._tramo_si_se_agrega — un
+    # recreo cuenta como actividad laboral solo si el docente ya tiene
+    # clase ANTES Y DESPUÉS (RLD.04/es_intermedio); cualquier otro período
+    # (libre, jefatura, recreo no intermedio) corta la racha.
+    activo: Dict[int, bool] = {}
+    for idx, o in enumerate(ordenes):
+        if instancia.periodo_por_orden(o).tipo == "clase":
+            activo[o] = o in ocupados_clase
+        else:
+            antes = ordenes[idx - 1] if idx > 0 else None
+            despues = ordenes[idx + 1] if idx < len(ordenes) - 1 else None
+            activo[o] = bool(
+                antes is not None and despues is not None
+                and antes in ocupados_clase and despues in ocupados_clase
+            )
+
+    rachas: List[List[int]] = []
+    i = 0
+    while i < len(ordenes):
+        if not activo[ordenes[i]]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(ordenes) and activo[ordenes[j + 1]]:
+            j += 1
+        rachas.append(ordenes[i:j + 1])
+        i = j + 1
+
+    necesita = any(
+        sum(instancia.periodo_por_orden(o).duracion_min for o in racha) >= instancia.theta_colacion_doc_min
+        for racha in rachas
+    )
+    if not necesita:
+        return False, None
+
     activos = [
         o for o in ordenes
         if (docente, dia, o) in resultado.ocupacion_docente or (docente, dia, o) in grupo_b.recreo_docente
     ]
-    if not activos:
-        return False, None
-
     primero, ultimo = min(activos), max(activos)
     rango = [o for o in ordenes if primero <= o <= ultimo]
-    duracion_tramo = sum(instancia.periodo_por_orden(o).duracion_min for o in rango)
-    if duracion_tramo < instancia.theta_colacion_doc_min:
-        return False, None
-
     activos_set = set(activos)
     candidato = next(
         (o for o in rango if o in instancia.periodos_colacion_doc and o not in activos_set),
         None,
     )
+    # SIN fallback fuera de periodos_colacion_doc (Bloque 7/8) — decisión de
+    # equipo, 25-ago-2026, corrigiendo la de 22-ago-2026: confirmado contra
+    # el horario real que la colación docente SIEMPRE cae en Bloque 7/8, sin
+    # excepción (mismo bloque que la colación estudiantil, nunca otro). Si
+    # ninguno de los dos está libre acá, es porque Nivel 2 (construccion.py,
+    # `_candidatos_validos`) no logró prevenirlo — un defecto real de la
+    # heurística de construcción, no algo que este fallback deba disimular
+    # colocando la colación en un bloque que el colegio nunca usaría para
+    # eso. `candidato=None` es la señal honesta de ese caso.
     return True, candidato

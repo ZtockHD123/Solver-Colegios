@@ -19,7 +19,11 @@ from typing import Dict, List, Tuple
 from problem.horarios_escolares.nucleo.completar import GrupoB
 from problem.horarios_escolares.nucleo.construccion import ResultadoConstruccion
 from problem.horarios_escolares.instancia import Instancia
-from problem.horarios_escolares.nucleo.jornada_laboral import ViolacionJornada, verificar_jornada_laboral
+from problem.horarios_escolares.nucleo.jornada_laboral import (
+    ViolacionJornada,
+    detalle_recreo_legal,
+    verificar_jornada_laboral,
+)
 from problem.horarios_escolares.nucleo.rpe import calcular_penalizacion_rpe
 
 PENALIZACION_BLOQUE_SIN_UBICAR = 10_000
@@ -38,6 +42,7 @@ class Diagnostico:
     fitness: float
     factible: bool
     detalle_jornada: List[ViolacionJornada]
+    detalle_recreo_legal: Dict[str, Tuple[float, float]]  # RLD.06 informativo — ver jornada_laboral.py
 
 
 def _offsets_minutos(instancia: Instancia) -> Dict[int, Tuple[int, int]]:
@@ -86,6 +91,7 @@ def evaluar(instancia: Instancia, resultado: ResultadoConstruccion, grupo_b: Gru
     n_colaciones_est_incumplidas = len(grupo_b.cursos_sin_colacion_posible)
 
     violaciones_jornada = verificar_jornada_laboral(instancia, resultado, grupo_b)
+    recreo_legal = detalle_recreo_legal(instancia, resultado, grupo_b)
     violaciones_jornada_duras = [v for v in violaciones_jornada if v.dura]
     violaciones_jornada_blandas = [v for v in violaciones_jornada if not v.dura]
     n_violaciones_jornada = len(violaciones_jornada)  # total, para reportar/mostrar
@@ -119,4 +125,5 @@ def evaluar(instancia: Instancia, resultado: ResultadoConstruccion, grupo_b: Gru
         fitness=fitness,
         factible=factible,
         detalle_jornada=violaciones_jornada,
+        detalle_recreo_legal=recreo_legal,
     )

@@ -29,6 +29,7 @@ from typing import Dict
 import openpyxl
 
 from problem.horarios_escolares.instancia import (
+    AsignacionFija,
     CargaCurricular,
     Curso,
     Docente,
@@ -146,12 +147,19 @@ def construir_instancia(bloques: dict):
     headers, filas = bloques["Periodos (bloques horarios del día)"]
     periodos = []
     ordenes_no_viernes = set()
+    ordenes_colacion_docente = set()  # orden -> "Posible colación" en la Observación del propio período
     inicio_abs_min = {}  # orden -> minuto absoluto de inicio (desde la hora de reloj real del Excel)
     for row in filas:
         d = dict(zip(headers, row))
         inicio_abs_min[int(d["Orden"])] = _minutos(d["Inicio"])
         tipo_original = d["Tipo de segmento"]
         observacion = str(d.get("Observación") or "")
+        if "colación" in observacion.lower() or "colacion" in observacion.lower():
+            # Ej. "Posible colación de lunes a jueves" en Bloque 7/Bloque 8
+            # (orden 10/11) — dato real y explícito de qué bloques admiten
+            # colación docente, distinto del "cualquier bloque de clase
+            # sirve" que se asumía antes (decisión de equipo, 22-ago-2026).
+            ordenes_colacion_docente.add(int(d["Orden"]))
         if tipo_original == "Período lectivo":
             tipo = "clase"
         elif tipo_original == "Recreo":
@@ -538,6 +546,56 @@ def construir_instancia(bloques: dict):
                 f"Optativa / Electiva / Plan diferenciado' en el Excel."
             )
 
+    # ---- Asignaciones fijas exógenas ("Minor") — decisión de equipo/profesor
+    # guía, 23-ago-2026: los "Minor" (Electiva aplicada a 1°/2° medio, fuera
+    # del alcance que RCP.04 le fija al documento) no se excluyen del todo
+    # (eso les quitaría horas curriculares reales — "no se cumplen las horas
+    # mínimas") ni se dejan como una franja normal que el solver decida
+    # dónde poner. Se fijan exógenamente con el día/bloque/docente real que
+    # ya trae la hoja "Horario actual" (la "solución inicial") — mismo
+    # patrón que Jefatura, pero con (día,bloque) específicos.
+    asignaciones_fijas = []
+    hoja_horario_actual = "Horario actual — Enseñanza Media (referencia, no es dato de entrada)"
+    if hoja_horario_actual in bloques:
+        headers, filas = bloques[hoja_horario_actual]
+        for row in filas:
+            d = dict(zip(headers, row))
+            asignatura_o_actividad = str(d.get("Asignatura o actividad") or "").strip()
+            if "Minor" not in asignatura_o_actividad:
+                continue
+            cursos_agr = tuple(c for c in str(d["Curso o agrupamiento"]).split("-") if c in cursos)
+            if not cursos_agr:
+                avisos.append(
+                    f"Asignación fija 'Minor' ({asignatura_o_actividad}, {d['Día']}, "
+                    f"Bloque {d['Bloque']}): '{d['Curso o agrupamiento']}' no matchea "
+                    f"ningún curso conocido — se omite."
+                )
+                continue
+            orden_real = orden_por_nombre_bloque.get(f"Bloque {d['Bloque']}")
+            if orden_real is None:
+                avisos.append(
+                    f"Asignación fija 'Minor' ({asignatura_o_actividad}, {d['Día']}): "
+                    f"'Bloque {d['Bloque']}' no es un período de clase real — se omite."
+                )
+                continue
+            docente_fijo = d.get("Docente")
+            if not docente_fijo or docente_fijo not in docentes:
+                avisos.append(
+                    f"Asignación fija 'Minor' ({asignatura_o_actividad}, {d['Día']}, "
+                    f"Bloque {d['Bloque']}): docente '{docente_fijo}' no está en la lista "
+                    f"de Docentes — se omite."
+                )
+                continue
+            asignaciones_fijas.append(AsignacionFija(
+                cursos=cursos_agr, dia=d["Día"], orden=orden_real,
+                asignatura=asignatura_o_actividad, docente=docente_fijo,
+            ))
+    else:
+        avisos.append(
+            "Asignaciones fijas ('Minor'): no se encontró la hoja 'Horario actual' en el "
+            "Excel — los Minor no se modelan de ninguna forma (ni fijos, ni como franja)."
+        )
+
     instancia = Instancia(
         dias=DIAS,
         periodos=periodos,
@@ -546,14 +604,23 @@ def construir_instancia(bloques: dict):
         cargas=cargas,
         jefatura=jefatura,
         ofertas_no_regulares=ofertas_no_regulares,
-        periodos_colacion_doc=tuple(ordenes_clase),  # sin dato explícito -> todos los de clase (ver aviso)
+        asignaciones_fijas=tuple(asignaciones_fijas),
+        periodos_colacion_doc=tuple(sorted(ordenes_colacion_docente)) if ordenes_colacion_docente else tuple(ordenes_clase),
         periodos_colacion_est=tuple(sorted(bloques_colacion_est)),
     )
-    avisos.append(
-        "periodos_colacion_doc: el Excel de Fases no trae un dato explícito de qué "
-        "bloques están habilitados para colación docente; se asumió 'cualquier bloque "
-        "de clase sirve'. Ajustar si el colegio tiene una política distinta."
-    )
+    if ordenes_colacion_docente:
+        avisos.append(
+            f"periodos_colacion_doc: tomado de la Observación 'Posible colación' en "
+            f"Periodos (orden {sorted(ordenes_colacion_docente)}) — decisión de equipo, "
+            f"22-ago-2026, reemplaza el supuesto anterior de 'cualquier bloque de clase sirve'."
+        )
+    else:
+        avisos.append(
+            "periodos_colacion_doc: el Excel de Fases no trae un dato explícito (ninguna "
+            "Observación de Periodos menciona 'colación') de qué bloques están habilitados "
+            "para colación docente; se asumió 'cualquier bloque de clase sirve'. Ajustar si "
+            "el colegio tiene una política distinta."
+        )
 
     return instancia, avisos
 

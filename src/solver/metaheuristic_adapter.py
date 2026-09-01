@@ -66,12 +66,40 @@ class MetaheuristicAdapter:
         Returns:
             dict: Estado interno de la MH.
         """
+        # Patch simple PSO
+        if self.mh_name == 'PSO':
+            return self._initialize_pso_state(population)
+
         return {
             'vel': None,
             'pBest': None,
             'pBestScore': None,
             'posibles_mejoras': None,
         }
+
+    def _initialize_pso_state(self, population):
+        """
+        Inicializa el estado específico de PSO.
+
+        PSO requiere las variables internas persistentes `vel` y `pBest`
+        desde su primera iteración. Estas variables se inicializan aquí
+        y posteriormente se conservan mediante `mh_state` del Adapter.
+        """
+
+        if population is None:
+            raise ValueError(
+                "PSO necesita la población inicial para inicializar su estado."
+            )
+
+        population = np.asarray(population, dtype=float)
+
+        return {
+            'vel': np.zeros_like(population, dtype=float),
+            'pBest': population.copy(), 
+            'pBestScore': None,
+            'posibles_mejoras': None,
+        }
+
 
     def resolve_mh_name(self, domain_type=None):
         """No-op: no hay variantes de nombre que resolver actualmente."""

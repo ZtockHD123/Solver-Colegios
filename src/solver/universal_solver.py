@@ -108,6 +108,11 @@ def universal_solver(id, mh_name, domain, termination, extra_params=None):
     for i in range(domain.pop_size):
         population[i], fitness[i] = domain.evaluate_and_repair(population[i])
 
+    # Sembrar la memoria personal con la población inicial ya evaluada
+    # (si la MH la usa). Sin esto, pBest recién tomaría valores después de
+    # la iteración 1 y se perdería lo mejor del arranque.
+    mh_state = adapter.update_pbest(population, fitness, mh_state)
+
     # Encontrar mejor solución inicial
     best, bestFitness = domain.find_best(population, fitness)
 

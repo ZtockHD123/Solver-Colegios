@@ -16,10 +16,14 @@ El `mh_state` es un diccionario que encapsula todas las variables internas
 que cada MH necesita (vel, pBest, pBestScore, posibles_mejoras, etc.)
 sin que el Solver tenga que saber cuáles son.
 
-Nota: actualmente el framework solo tiene registrada la metaheurística SBOA,
-que no requiere pBest, velocidad ni ningún flujo especial — solo retorna la
-población actualizada. Si se agregan MH nuevas que necesiten otro contrato
-de retorno, este adapter es el lugar para extenderlo.
+Contratos de retorno soportados hoy:
+
+- DOA, GWO, SBOA, WOA retornan solo la población actualizada.
+- PSO retorna ``(población, vel)`` y además necesita memoria personal
+  (``pBest`` / ``pBestScore``), que mantiene ``update_pbest``.
+
+Si se agregan MH que necesiten otro contrato, este adapter es el lugar
+para extenderlo.
 """
 
 import numpy as np
@@ -195,14 +199,36 @@ class MetaheuristicAdapter:
         Actualiza pBest y pBestScore si la MH lo requiere.
         Llamar DESPUÉS de evaluar fitness.
 
+        Para las MH que no usan memoria personal (SBOA, GWO, WOA, DOA)
+        ``initialize_state`` deja ``pBest`` en None y esto es un no-op.
+
         Args:
-            population: Población actual.
+            population: Población actual (ya reparada/evaluada).
             fitness:    Fitness actual.
             mh_state:   Estado interno.
 
         Returns:
-            dict: mh_state actualizado (sin cambios: SBOA no usa pBest).
+            dict: mh_state actualizado.
         """
+        if mh_state.get('pBest') is None:
+            return mh_state
+
+        population = np.asarray(population, dtype=float)
+        fitness = np.asarray(fitness, dtype=float)
+
+        # Primera llamada tras evaluar la población inicial: la memoria
+        # personal ES esa población. Se copia también la posición porque
+        # `evaluate_and_repair` pudo haberla modificado después de que
+        # `initialize_state` guardara pBest.
+        if mh_state.get('pBestScore') is None:
+            mh_state['pBest'] = population.copy()
+            mh_state['pBestScore'] = fitness.copy()
+            return mh_state
+
+        # El contexto del adapter fija objective_type='MIN'.
+        mejoraron = fitness < mh_state['pBestScore']
+        mh_state['pBest'][mejoraron] = population[mejoraron]
+        mh_state['pBestScore'][mejoraron] = fitness[mejoraron]
         return mh_state
 
     def __repr__(self):

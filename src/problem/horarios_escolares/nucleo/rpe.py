@@ -75,9 +75,15 @@ def _runs(ordenes_ordenados: List[int]) -> List[int]:
 
 
 def _penalizacion_rpe04(instancia: Instancia, resultado: ResultadoConstruccion) -> float:
+    """A diferencia de RPE.02/RPE.03, acá SÍ entran los nodos de franja
+    (Optativa / Plan diferenciado): la continuidad le importa igual a un
+    optativo de 2 bloques que a Matemáticas. En la parrilla real del colegio
+    las franjas son el caso mejor resuelto — 97.7% de sus bloques van en
+    corridas de largo >= 2 — así que dejarlas fuera de la medición era
+    justamente lo que permitía al solver desparramarlas sin costo."""
     penal = 0.0
     for nodo in resultado.nodos:
-        if nodo.tipo != "regular" or not nodo.bloques_asignados:
+        if not nodo.bloques_asignados:
             continue
         por_dia: Dict[str, List[int]] = {}
         for dia, orden in nodo.bloques_asignados:

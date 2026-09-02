@@ -3236,12 +3236,12 @@
   "asignaturas_alta_carga": [],
   "periodos_manana": [],
   "dias_min_por_bloques": {
-    "2": 2,
+    "2": 1,
     "3": 2,
-    "4": 3,
+    "4": 2,
     "5": 3
   },
-  "min_run_preferido": 1,
+  "min_run_preferido": 2,
   "max_run_preferido": 2,
   "no_lectivo_min_preferido": 90
 }

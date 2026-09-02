@@ -39,8 +39,8 @@ Estructura del archivo (ver ``Instances/he01.json`` como ejemplo mínimo;
       "minutos_hora_pedagogica": 45,
       "asignaturas_alta_carga": ["Matemáticas", "Lenguaje"],
       "periodos_manana": [1, 2, 4, 5, 6],
-      "dias_min_por_bloques": {"2": 2, "3": 2, "4": 3, "5": 3},
-      "min_run_preferido": 1,
+      "dias_min_por_bloques": {"2": 1, "3": 2, "4": 2, "5": 3},
+      "min_run_preferido": 2,
       "max_run_preferido": 2,
       "no_lectivo_min_preferido": 90
     }

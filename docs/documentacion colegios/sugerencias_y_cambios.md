@@ -977,6 +977,277 @@ real.
 
 ---
 
+### 1.19 FO de la solución real del colegio, por ingeniería inversa (26-ago-2026)
+
+Se reconstruyó el horario real del colegio (Excel) como una salida del
+decodificador (mismos `Nodo`/`ResultadoConstruccion`/`GrupoB`) y se le
+aplicó `objetivo.evaluar()` tal cual, para tener un valor de FO de
+referencia. Resultado: `fitness=50.235`, `factible=False` (el propio
+horario real no cumple RLD.03/RJE.02/RLE.06 tan estricto como los define
+el modelo formal — 8 docentes sin colación posible, 1 curso sin colación
+estudiantil, 2 choques de disponibilidad ya conocidos). Comparado contra
+la mejor corrida de SBOA de §1.18 (`fitness=33.740`, `factible=True`): el
+Perm^Fis (costo físico real) es casi idéntico entre ambas (27.360 vs
+26.830), toda la diferencia de fitness viene de que la solución real no
+es "factible" bajo nuestras reglas exactas. Conclusión: **33.000-34.000
+con factible=True es mejor referencia de "buena solución" que los
+50.235 de la solución real** para comparar corridas futuras. Detalle
+completo, metodología y tabla comparativa en
+[`fo_solucion_real_ingenieria_inversa.md`](./fo_solucion_real_ingenieria_inversa.md)
+(archivo nuevo, dedicado).
+
+**Archivos**: `docs/documentacion colegios/fo_solucion_real_ingenieria_inversa.md` (nuevo).
+
+---
+
+### 1.20 GWO y WOA (otro equipo, 1500 iter × 40 pob) — GWO 3/3 factible con el mejor Perm^Fis visto, WOA repite el problema de RJE.02 (27-ago-2026)
+
+Otro equipo corrió GWO y WOA (3 corridas c/u) sobre `colegio_real` con
+1500 iteraciones (10× la corrida de SBOA de §1.18). Se decodificaron los
+6 vectores con nuestro código actual — fitness recalculado coincide
+exacto con el de su BD en los 6 casos. **GWO: 3/3 factible**, mejor
+Perm^Fis visto en toda la sesión (24.905, mejor que la solución real del
+colegio y que SBOA). **WOA: 1/3 factible** — las otras 2 fallan por
+RJE.02 (colación estudiantil), la MISMA restricción sin resolver de
+§1.13/§1.17 — confirma que no es un problema exclusivo de SBOA ni de
+presupuesto de iteraciones, sino de la heurística de construcción
+(Nivel 2), que ninguna metaheurística puede reparar después. Ojo: no es
+comparación en igualdad de presupuesto (1500 vs 150 iter) — falta correr
+SBOA con el mismo presupuesto para saber si GWO realmente es mejor
+algoritmo o solo tuvo más tiempo. Detalle completo en
+[`fo_solucion_real_ingenieria_inversa.md`](./fo_solucion_real_ingenieria_inversa.md).
+
+**Archivos**: ninguno modificado (análisis de resultados ya corridos en otro equipo).
+
+---
+
+### 1.21 Reintento del refuerzo de reserva de Bloque 7/8 (§1.13) tras el fix de holgura — probado, sigue sin resolver RJE.02, revertido a propósito (27-ago-2026)
+
+Con la holgura real ya restaurada (§1.17) y RLD.02 ya resuelto (§1.16),
+se volvió a probar EXACTAMENTE el mismo cambio de §1.13 (peso ×10 a
+`reservado_colacion_est`/`riesgo_colacion_doc` + señal nueva
+`agota_colacion_est`) para ver si esta vez sí ayudaba con RJE.02, ahora
+que el motivo original del fracaso (cero holgura) ya no aplica. **Se
+probó a propósito como experimento** — se aplicó, se midió, y se
+revirtió por completo (no queda en el código; se restauró
+`construccion.py` a su estado exacto anterior, verificado con `git diff`
+en cero).
+
+**Resultado (20 semillas, `colegio_real.json`, antes/después de aplicar
+el refuerzo — ambos YA con los fixes de §1.16/§1.17)**:
+
+| Métrica | Sin refuerzo (estado actual) | Con el refuerzo (probado y revertido) |
+|---|---|---|
+| RJE.02 (colación estudiantil) | 20/20 | 20/20 — **sin cambio** |
+| Casos (curso,día) sin colación en 20 semillas | ~98 (mismo orden) | ~98 — prácticamente idéntico, semilla por semilla |
+| RCP.01 (currícula sin ubicar) | 1/20 | 1/20 — **sin empeorar esta vez** |
+| fitness promedio | 57.310 | 56.805 |
+
+**Diferencia clave con el intento de §1.13**: esta vez el refuerzo NO
+empeoró nada (antes había destrozado RCP.01, de 9/20 a 20/20) — confirma
+que arreglar la holgura sí evitó el efecto secundario dañino. Pero
+tampoco ayudó con RJE.02: semilla por semilla, casi los mismos casos
+(curso,día) quedan sin colación posible, con o sin el refuerzo.
+
+**Por qué no ayuda — conclusión de fondo**: reordenar preferencias ENTRE
+candidatos disponibles no sirve cuando el problema real es que, para
+cuando a un nodo le toca su turno, YA no queda ningún candidato en Bloque
+7 NI en Bloque 8 sin son elegidos correctamente antes (otros nodos, sin
+alternativa real ese día, ya los ocuparon). Dsatur no tiene manera de
+"reservar" un bloque de antemano para un uso futuro — solo decide en el
+momento, sin retroceder. Confirma lo que ya se sospechaba: hace falta o
+(a) una reserva DURA explícita antes de empezar Dsatur (similar a cómo se
+siembran Jefatura/Minor, pero reservando 1 de {Bloque7,Bloque8} por
+curso/día que lo requiera antes de asignar cualquier cosa regular — con
+el riesgo de que eso mismo vuelva a topar con docentes que solo pueden
+dictar en ese bloque ese día), o (b) backtracking real en Nivel 2. No se
+implementó ninguna de las dos — queda como el trabajo pendiente más claro
+para seguir mejorando el solver.
+
+**Archivos**: ninguno modificado (`construccion.py` restaurado a su
+estado exacto anterior tras el experimento).
+
+---
+
+### 1.22 HALLAZGO MAYOR: RPE.04 (continuidad) estaba inerte y RPE.03 castigaba al horario real — recalibrados contra la parrilla del colegio (2-sep-2026)
+
+**Origen**: observación del profesor guía — el solver compacta bien la
+grilla del **docente** pero deja las clases del **curso** desparramadas.
+No se refería a huecos genéricos sino a **continuidad**: Matemáticas o
+Lenguaje en dos bloques seguidos, y los optativos / plan diferenciado
+juntos y no repartidos ("4 horas que deberían haberse repartido 2 y 2").
+
+La hipótesis inicial fue subirle el peso a RPE.04. **Era el palanca
+equivocada**: el término al que se le iba a subir el peso valía siempre 0.
+
+**Tres defectos, todos confirmados con datos**:
+
+1. **`min_run_preferido` valía 1 → la mitad útil de RPE.04 era código
+   muerto.** En `_penalizacion_rpe04` la condición es
+   `if largo < instancia.min_run_preferido`. Con `min_run = 1` eso es
+   **imposible**: toda corrida mide al menos 1. Solo quedaba viva la rama
+   que castiga corridas demasiado LARGAS (`largo > max_run`). O sea RPE.04
+   decía "no pongas más de 2 seguidos" y **nunca** "prefiero que estén
+   juntos". Subir `PESO_RPE04_CONTINUIDAD` de 10 a 50 habría multiplicado
+   un cero.
+
+2. **Los nodos de franja quedaban fuera de la medición.** `_penalizacion_rpe04`
+   filtraba `nodo.tipo != "regular"`, así que Optativa y Plan diferenciado
+   nunca se revisaban — el solver podía desparramarlos sin costo alguno.
+   (`_penalizacion_rpe02` y `_penalizacion_rpe03` tienen el mismo filtro;
+   se dejaron como estaban, ver más abajo.)
+
+3. **`dias_min_por_bloques` (RPE.03) prohibía justo lo que RPE.04 premia.**
+   Exigía 2 días para asignaturas de 2 bloques y 3 días para las de 4.
+
+**Evidencia — qué hace el colegio realmente** (parrilla real, hoja
+`PARRILLA SEMANAL POR CURSO` del Excel v21):
+
+| | corridas largo 1 | corridas largo 2 | bloques en corrida ≥2 |
+|---|---|---|---|
+| Regulares (88 asig., 248 bloques) | 42 | 103 | **83,1 %** |
+| Franjas (20 asig., 88 bloques) | 2 | 43 | **97,7 %** |
+
+Y por tamaño de carga:
+
+| bloq/sem | días que exigía RPE.03 | días que usa el colegio | asignaturas reales que castigábamos |
+|---|---|---|---|
+| 2 | 2 | **44 de 48 en 1 día** (bloque doble) | 44/48 |
+| 3 | 2 | 4 de 4 en 2 días | 0/4 |
+| 4 | 3 | **19 de 20 en 2 días** (2+2) | 19/20 |
+| 6 | 2 | 3 o 4 días | 0/4 |
+| 7 | 2 | 4 días | 0/4 |
+
+La fila de 4 bloques es literalmente el ejemplo del profesor. **Nuestra FO
+castigaba 63 de las 88 asignaturas del horario real** — un horario hecho a
+mano, aprobado y en uso — por hacer exactamente lo correcto.
+
+**Validación decisiva** — puntaje que nuestra FO le da al horario real
+(reconstruido con el método de §1.19):
+
+| Configuración | RPE.03 | RPE.04 | asig. reales castigadas |
+|---|---|---|---|
+| **Antes** | **1575** | **0** | **63/88** |
+| solo `dias` recalibrados | 0 | 0 | 0/88 |
+| `min_run=2` + `dias` recalibrados | 0 | 420 | 0/88 |
+
+El 420 residual es el piso irreducible correcto: las asignaturas de 1, 3 y
+7 bloques obligan a dejar algún bloque suelto. Las franjas del colegio
+suman 0 — están perfectamente apareadas.
+
+**Cambios aplicados**:
+
+- `instancia.py` (defaults) e `Instances/colegio_real.json`:
+  `min_run_preferido: 1 → 2` y
+  `dias_min_por_bloques: {2:2, 3:2, 4:3, 5:3} → {2:1, 3:2, 4:2, 5:3}`.
+- `rpe.py`: `_penalizacion_rpe04` deja de filtrar `nodo.tipo != "regular"`.
+- `io_instancias.py`: el ejemplo del docstring, para que no quede
+  contradiciendo los defaults.
+- **`PESO_RPE04_CONTINUIDAD` se dejó en 10 a propósito** — el problema no
+  era el peso. Con el término ya vivo conviene medir una corrida real
+  antes de tocarlo; si se sube ahora se estarían cambiando dos cosas a la
+  vez y no se podría atribuir el efecto.
+
+**Efecto medido** (20 semillas sobre `colegio_real.json`, decodificación
+directa sin metaheurística):
+
+| | Antes | Después |
+|---|---|---|
+| RPE.03 promedio | 502,5 | **10,0** |
+| RPE.04 promedio | **8,0** (ruido) | **2422,5** (señal) |
+| Continuidad regulares | 11,3 % | 11,3 % |
+| Continuidad franjas | 17,7 % | 17,7 % |
+
+**La continuidad no cambió, y tenía que ser así**: el decodificador
+(Dsatur) no lee RPE en ningún momento — RPE solo *puntúa* soluciones, no
+las construye. Sobre vectores aleatorios el resultado es idéntico por
+definición. Lo que cambió es que ahora **existe un gradiente que la
+metaheurística puede seguir**; antes RPE.04 era prácticamente constante y
+la búsqueda no tenía cómo distinguir una solución continua de una
+desparramada.
+
+Que ese gradiente apunta a donde debe se verificó aparte: sobre 60
+soluciones distintas, **correlación de −0,9928** entre el porcentaje real
+de bloques en corrida ≥2 y la penalización RPE.04.
+
+**Pendiente de comprobar con una corrida real de la MH**: cuánto de ese
+gradiente se convierte efectivamente en mejor continuidad, y a qué costo
+en Perm^Fis (es un trade-off genuino: aparear bloques puede alargar la
+permanencia de algún docente). La referencia a alcanzar es 83,1 % /
+97,7 %. RPE.05 sigue dominando la penalización blanda (≈11.172 vs ≈2.422),
+así que si tras la corrida la continuidad sigue baja, **ahí sí** el paso
+siguiente es subir `PESO_RPE04_CONTINUIDAD`.
+
+**No se tocó** `_penalizacion_rpe02` ni `_penalizacion_rpe03` respecto a
+las franjas. RPE.02 además está inerte por otra razón independiente:
+`periodos_manana` está vacío en `colegio_real.json`, y la función retorna
+0 en su primer guard. Queda anotado, no corregido — no formaba parte de la
+observación del profesor.
+
+**Archivos**: `instancia.py`, `nucleo/rpe.py`, `io/io_instancias.py`,
+`Instances/colegio_real.json`, `tests/test_rpe04_continuidad.py` (nuevo,
+11 tests; 3 de ellos fallan contra el código anterior — verificado).
+
+---
+
+### 1.23 PSO nunca actualizaba su memoria personal (`pBest`) — corregido (2-sep-2026)
+
+**Contexto**: PSO, GWO y WOA se agregaron en el commit `a27135c` (Alan).
+GWO y WOA no usan memoria personal; PSO sí.
+
+**Bug**: `MetaheuristicAdapter._initialize_pso_state` inicializaba
+`pBest = population.copy()`, pero `update_pbest` era un **stub** que
+devolvía `mh_state` sin tocar nada — un resto de cuando SBOA era la única
+MH registrada y ninguna necesitaba memoria personal (su docstring todavía
+decía *"sin cambios: SBOA no usa pBest"*).
+
+Consecuencia: el `pBest` de PSO quedaba **congelado en la población
+inicial aleatoria durante toda la corrida**. Como el término cognitivo es
+`c1 * r1 * (pBest - population)`, cada partícula terminaba siendo atraída
+hacia su propio punto de partida al azar en vez de hacia su mejor posición
+histórica. PSO quedaba degradado a "gBest + ruido" — habría rendido mal
+por el bug, no por la dificultad del problema.
+
+**Arreglo** (dos partes):
+
+1. `metaheuristic_adapter.py`: `update_pbest` implementa la actualización
+   real por minimización (`fitness < pBestScore`, partícula por partícula).
+   Se mantiene como no-op para las MH sin memoria personal: para ellas
+   `initialize_state` deja `pBest` en None y esa es la guarda.
+2. `universal_solver.py`: se llama a `update_pbest` una vez tras evaluar
+   la población inicial, para sembrar `pBestScore` (no puede sembrarse en
+   `initialize_state`, ahí todavía no existe el fitness). Sin esa llamada
+   la memoria personal recién tomaría valores después de la iteración 1 y
+   se perdería lo mejor del arranque. La siembra copia también la posición,
+   porque `evaluate_and_repair` pudo haberla modificado.
+
+**Efecto medido** (esfera, dim=20, pob=30, 150 iter, 10 semillas — función
+de prueba, no el dominio de horarios; el bug estaba en el adapter):
+
+| | media del mejor fitness |
+|---|---|
+| Con el stub anterior | 2,03e+01 |
+| Con `pBest` arreglado | **8,88e-05** |
+
+10 de 10 semillas mejores. Con el bug PSO se estancaba cerca de 20 (no
+convergía); arreglado llega a ~1e-4.
+
+**Archivos**: `solver/metaheuristic_adapter.py`,
+`solver/universal_solver.py`, `tests/test_pso_pbest.py` (nuevo, 7 tests;
+5 fallan contra el stub anterior — verificado).
+
+**Anotado, no corregido**: SBOA llama a `fo()` dos veces por individuo
+dentro de su iteración, y GWO/WOA/PSO no la llaman nunca. Con población
+40, SBOA gasta ~120 evaluaciones por iteración contra ~40 de las demás:
+**a igualdad de iteraciones SBOA usa ~3x más presupuesto**. No es un bug
+—que cada MH consuma evaluaciones distintas es normal— pero conviene
+declararlo al comparar resultados, o usar `modo_terminacion: "fe"` con
+`max_fe`, que el framework ya soporta. Nota menor: GWO indexa
+`sorted_indices[0..2]` sin validar, así que falla de forma críptica si
+`poblacion < 3`.
+
+---
+
 ## 2. Investigado y dejado tal como está (con razón concreta)
 
 ### 2.1 (resuelta — ver §1.6) RLD.06 (recreo mínimo semanal)

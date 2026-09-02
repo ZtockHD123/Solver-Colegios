@@ -176,11 +176,18 @@ class Instancia:
     asignaturas_alta_carga: Tuple[str, ...] = ()
     periodos_manana: Tuple[int, ...] = ()
 
-    # RPE.03 — distribución semanal mínima por asignatura (evitar concentración)
-    dias_min_por_bloques: Dict[int, int] = field(default_factory=lambda: {2: 2, 3: 2, 4: 3, 5: 3})
+    # RPE.03 — distribución semanal mínima por asignatura (evitar concentración).
+    # Calibrado contra la parrilla real del colegio: de sus 48 asignaturas de 2
+    # bloques, 44 van como bloque doble en UN día, y de las 20 de 4 bloques, 19
+    # van 2+2 en DOS días. Exigir más días que eso castigaba 63 de sus 88
+    # asignaturas y peleaba de frente con RPE.04.
+    dias_min_por_bloques: Dict[int, int] = field(default_factory=lambda: {2: 1, 3: 2, 4: 2, 5: 3})
 
-    # RPE.04 — continuidad preferida por asignatura (bloques consecutivos)
-    min_run_preferido: int = 1
+    # RPE.04 — continuidad preferida por asignatura (bloques consecutivos).
+    # min_run_preferido debe ser >= 2 para que la preferencia exista: con 1, la
+    # condición ``largo < min_run`` es imposible (toda corrida mide al menos 1) y
+    # RPE.04 solo penaliza corridas demasiado LARGAS, nunca la fragmentación.
+    min_run_preferido: int = 2
     max_run_preferido: int = 2
 
     # RPE.05 — bloques no lectivos docentes de duración mínima preferida

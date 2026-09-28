@@ -31,6 +31,7 @@ misma, una racha empaquetada ≥ Θ, ej. Camilo Aguilera/Andrés Hernández en
 limitación real de los datos (ver ``solverImplementacion.md`` §5.2).
 """
 
+import dataclasses
 import os
 import sys
 
@@ -157,7 +158,9 @@ class TestBusquedaDeCandidatoEncuentraElHueco:
         docente = Docente("Ana", {("Lunes", o): True for o in ordenes_clase}, jornada_contractual_min=1200)
         return Instancia(
             dias=["Lunes"], periodos=periodos, docentes={"Ana": docente}, cursos={}, cargas=[],
-            theta_colacion_doc_min=300, periodos_colacion_doc=tuple(ordenes_clase),
+            # Ventana real del colegio (Bloque 7/8): con A-19 la colación
+            # solo es obligatoria si el docente sigue después de Bloque 8.
+            theta_colacion_doc_min=300, periodos_colacion_doc=(10, 11),
         )
 
     def test_hueco_a_mitad_de_la_jornada_se_encuentra(self):
@@ -182,7 +185,8 @@ class TestBusquedaDeCandidatoEncuentraElHueco:
     def test_jornada_100_por_ciento_ocupada_no_encuentra_candidato(self):
         """Sin ningún hueco en todo el tramo activo, sigue siendo
         correctamente 'sin_colacion_posible' (limitación real de datos)."""
-        instancia = self._instancia_base()
+        # Ventana a mitad del día: sigue trabajando después (orden 8) -> obligatoria.
+        instancia = dataclasses.replace(self._instancia_base(), periodos_colacion_doc=(5, 6))
         resultado = ResultadoConstruccion(
             nodos=[], grilla={},
             ocupacion_curso={},
@@ -341,8 +345,75 @@ class TestConstruccionEvitaSellarCuandoHayHolgura:
         es correcto que quede marcada 'sin_colacion_posible' (no hay forma
         de evitarlo sin mover clases a otro día, algo fuera del alcance de
         un solo nodo/Nivel 2)."""
-        instancia = _instancia_un_docente(demanda=7)
+        # Ventana a mitad del día: la jornada sigue después -> obligatoria.
+        instancia = dataclasses.replace(_instancia_un_docente(demanda=7), periodos_colacion_doc=(5, 6))
         rng = np.random.default_rng(0)
         vector = rng.uniform(0, 1, dimension(instancia))
         resultado = decodificar(instancia, vector)
         assert resultado.grupo_b.docentes_sin_colacion_posible == [("Marta", "Lunes")]
+
+
+class TestColacionOpcionalSiTerminaAntes:
+    """A-19 (24-sep-2026): la colación le corresponde a quien tiene una racha
+    ≥ Θ, pero solo es OBLIGATORIA si sigue trabajando después de la ventana
+    (Bloque 8). Si su jornada termina antes o durante, se marca como
+    opcional: no penaliza ni cuenta como permanencia."""
+
+    def _instancia(self):
+        return TestBusquedaDeCandidatoEncuentraElHueco()._instancia_con_racha_y_hueco_separado()
+
+    def _resultado(self, ordenes):
+        return ResultadoConstruccion(
+            nodos=[], grilla={}, ocupacion_curso={},
+            ocupacion_docente={("Ana", "Lunes", o): "X" for o in ordenes},
+            bloques_sin_ubicar=0,
+        )
+
+    def test_sale_a_las_13_colacion_opcional_en_bloque_7(self):
+        # B1..B6 seguidos (305 min) y se va: órdenes 2,3,5,6,8,9.
+        instancia = self._instancia()
+        grupo_b = completar_grupo_b(instancia, self._resultado((2, 3, 5, 6, 8, 9)))
+        assert grupo_b.docentes_sin_colacion_posible == []
+        assert grupo_b.colacion_docente == set()
+        assert grupo_b.colacion_docente_opcional == {("Ana", "Lunes", 10)}
+
+    def test_opcional_no_se_exige(self):
+        instancia = self._instancia()
+        necesita, candidato = _colacion_requerida_y_candidato(
+            instancia, "Ana", "Lunes", self._resultado((2, 3, 5, 6, 8, 9)), GrupoB())
+        assert (necesita, candidato) == (False, None)
+
+    def test_termina_en_bloque_8_con_7_y_8_ocupados_no_es_falla(self):
+        # Trabaja hasta Bloque 8 inclusive y se va: no sigue DESPUÉS de la ventana.
+        instancia = self._instancia()
+        grupo_b = completar_grupo_b(instancia, self._resultado((2, 3, 5, 6, 8, 9, 10, 11)))
+        assert grupo_b.docentes_sin_colacion_posible == []
+        assert grupo_b.colacion_docente_opcional == set()  # no hay bloque libre en la ventana
+
+    def test_sigue_despues_de_bloque_8_sin_hueco_es_falla(self):
+        instancia = self._instancia()
+        grupo_b = completar_grupo_b(instancia, self._resultado((2, 3, 5, 6, 8, 9, 10, 11, 12)))
+        assert grupo_b.docentes_sin_colacion_posible == [("Ana", "Lunes")]
+
+    def test_opcional_no_suma_permanencia(self):
+        from problem.horarios_escolares.nucleo.objetivo import calcular_perm_fis
+
+        instancia = self._instancia()
+        resultado = self._resultado((2, 3, 5, 6, 8, 9))
+        grupo_b = completar_grupo_b(instancia, resultado)
+        # Span B1..B6 = 305 min; la colación opcional en Bloque 7 no lo alarga.
+        assert calcular_perm_fis(instancia, resultado, grupo_b) == 305
+
+    def test_vista_muestra_colacion_opcional(self):
+        from problem.horarios_escolares.io.vistas import vista_docente
+
+        instancia = self._instancia()
+        resultado = self._resultado((2, 3, 5, 6, 8, 9))
+        grupo_b = completar_grupo_b(instancia, resultado)
+        assert "Colación (opcional)" in vista_docente(instancia, resultado.grilla, grupo_b, "Ana")
+
+    def test_prevencion_no_castiga_tramo_que_termina_antes_de_la_ventana(self):
+        instancia = self._instancia()
+        ocupacion = {("Ana", "Lunes", o): "X" for o in (2, 3, 5, 6, 8)}
+        # Cerrar B1..B6 (agregar orden 9) ya no es riesgo: la ventana queda libre.
+        assert _sellaria_racha_sin_colacion(instancia, "Ana", "Lunes", 9, ocupacion) is False

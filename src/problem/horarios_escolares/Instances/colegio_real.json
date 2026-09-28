@@ -3243,5 +3243,26 @@
   },
   "min_run_preferido": 2,
   "max_run_preferido": 2,
-  "no_lectivo_min_preferido": 90
+  "no_lectivo_min_preferido": 90,
+  "asignaturas_en_pares": [
+    "Matemáticas",
+    "Lenguaje",
+    "Historia",
+    "Biología",
+    "Física",
+    "Química",
+    "Cs. para Ciudadanía",
+    "Inglés",
+    "Educ. Ciudadana",
+    "Educ. Física",
+    "Filosofía",
+    "Religión",
+    "Tecnología"
+  ],
+  "asignaturas_comodin_pares": [
+    "Religión",
+    "Filosofía",
+    "Tecnología"
+  ],
+  "franjas_en_pares": true
 }

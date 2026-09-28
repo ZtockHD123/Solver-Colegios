@@ -223,7 +223,8 @@ def _auditar_grupo_b_y_jornada(grupo_b: GrupoB, diagnostico) -> List[Hallazgo]:
         Hallazgo("RJE.02", "Colación estudiantil asignada en los días/cursos que la requieren",
                  OK if not grupo_b.cursos_sin_colacion_posible else VIOLADA,
                  "; ".join(f"{c} {dia}" for c, dia in grupo_b.cursos_sin_colacion_posible[:5])),
-        Hallazgo("RLD.03", "Colación docente obligatoria si hay ventana continua de actividad ≥ 300 min",
+        Hallazgo("RLD.03", "Colación docente obligatoria si hay ventana continua de actividad ≥ 300 min "
+                           "y el docente sigue trabajando después de la ventana de colación",
                  OK if not grupo_b.docentes_sin_colacion_posible else VIOLADA,
                  "; ".join(f"{d} {dia}" for d, dia in grupo_b.docentes_sin_colacion_posible[:5])),
     ]

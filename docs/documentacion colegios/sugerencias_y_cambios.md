@@ -12,6 +12,10 @@ en vez de forzarlo.
 Fecha: agosto 2026. Ver también `solverImplementacion.md` §1 (notas de
 revisión) para el historial de hallazgos previos a este documento.
 
+**Registro resumido de adaptaciones**: toda diferencia entre el código y el
+modelo original queda listada, una entrada por decisión, en
+`adaptaciones_al_modelo.md`. Este archivo guarda el detalle y los números.
+
 ---
 
 ## 1. Cambios implementados
@@ -1245,6 +1249,216 @@ declararlo al comparar resultados, o usar `modo_terminacion: "fe"` con
 `max_fe`, que el framework ya soporta. Nota menor: GWO indexa
 `sorted_indices[0..2]` sin validar, así que falla de forma críptica si
 `poblacion < 3`.
+
+
+### 1.24 Regla de bloques dobles + colación estudiantil dura en construcción (24-sep-2026)
+
+**Origen**: reunión con el profesor guía. Las asignaturas deben ir en
+bloques dobles seguidos (regla del colegio), buscando una grilla viable
+para los estudiantes, no solo un buen fitness. Registro resumido en
+`adaptaciones_al_modelo.md` A-17 (pares) y A-18 (colación).
+
+**Definiciones acordadas con el usuario**:
+
+- En pares: todas las asignaturas regulares salvo Consejo, más Optativa y
+  Plan diferenciado. Minor ya viene fijo en pares (Jueves B9-B10 en 1°
+  medio, Viernes B5-B6 en 2° medio).
+- $n$ bloques = ⌊n/2⌋ dobles + 1 suelto si $n$ es impar, cada unidad en un
+  día distinto.
+- Un doble no cruza un recreo ni la colación.
+- Ninguna asignatura con 2 bloques no seguidos, ni 3, el mismo día.
+- Comodines (pueden partirse en dos sueltos): Religión, Filosofía y
+  Tecnología.
+
+**Por qué hacen falta comodines** (conteo, antes de programar): los 8
+cursos tienen demanda 42 = tope. De Lunes a Jueves son 9 bloques por día,
+un número impar, así que cada día necesita al menos 1 suelto: ≥4 por
+semana. Con todo en pares, cada curso tendría solo 2 (Consejo + el suelto
+de Matemáticas 7 en 1°/2°, o Consejo + el de Inglés 3 en 3°/4°). El
+colegio lo resuelve igual: parte Religión en 3 cursos, Filosofía en 1 e
+Inglés/Lenguaje en 2°A y 2°B.
+
+**Contraste con la parrilla real** (hoja `PARRILLA SEMANAL POR CURSO`,
+8 cursos de Media): ningún doble cruza un recreo; las asignaturas
+"importantes" cumplen el patrón en 35 de 40 casos; Optativa, Plan
+diferenciado y Minor en el 100%. El colegio rompe la regla en 7 casos: 5
+asignaturas partidas por la colación (bloques 7 y 9, o 6 y 8, el mismo día)
+y 2 con 3 bloques el mismo día (Matemáticas 3°B y Lenguaje 4°B, lunes).
+
+**Implementación** (`nucleo/construccion.py`):
+
+1. `Nodo.unidades` (plan de dobles/sueltos) y `_ubicar_por_unidades`:
+   Dsatur ubica una unidad completa a la vez, en un día que el nodo aún no
+   usa. Los nodos sin `unidades` (instancias sin la regla) se ubican bloque
+   a bloque, como antes.
+2. `_candidatos_unidad`: un doble = un par de `pares_consecutivos()` con
+   ambos bloques válidos, sin exceder el tope diario y sin sellar la
+   colación.
+3. `_sueltos_forzados` / `_sueltos_desperdiciados`: entre los candidatos
+   válidos se prefieren los que no obligan a sueltos extra. Ej.: un suelto
+   en Bloque 1 deja el Bloque 2 aislado, y ese día pasa a necesitar 2
+   sueltos más en vez de 1.
+4. `_clave_orden`: con la regla activa, Dsatur ubica primero las franjas,
+   después las asignaturas con más unidades y al final los comodines.
+5. `_reparar_swap`: mueve unidades completas de un vecino (nunca separa un
+   doble), prueba hasta `MAX_ALTERNATIVAS_SWAP` = 8 ubicaciones
+   alternativas entre **todas** las válidas y revierte las que no ayudan.
+6. Respaldo: si un doble no cabe, se parte en dos sueltos en días
+   distintos (`dobles_partidos`), con `PENALIZACION_PAR_PARTIDO` = 1.000
+   solo para los no comodín (`objetivo.py`). No afecta la factibilidad.
+7. RJE.02 dura (`_sella_colacion_est`): nunca se ocupan todos los
+   períodos de colación de un curso en un día que la requiere. Aplica a
+   todas las instancias (los 400 tests anteriores siguen pasando).
+
+**Resultados** (20 semillas, vectores aleatorios sobre `colegio_real`,
+sin metaheurística):
+
+| | Antes | Solo A-18 | A-17 + A-18 |
+|---|---|---|---|
+| Factibles | 0/20 | 7/20 | 0/20 |
+| RJE.02 (semillas con falla) | 20/20 | **0/20** | **0/20** |
+| RLD.03 (semillas con falla) | 12/20 | 12/20 | 20/20 |
+| Bloques sin ubicar (total) | 1 | 3 | 76 |
+| Dobles partidos no comodín / comodín | — | — | 13 / 160 |
+| Bloques en dobles | 6,1% | 5,3% | **89,1%** |
+| Casos que rompen la regla (2 no seguidos o 3 el mismo día) | 976 | 982 | **0** |
+| Perm^Fis medio | 33.328 | 33.676 | **28.344** |
+| Tiempo por decodificación | 124 ms | 149 ms | 197 ms |
+
+Lectura:
+
+- **Continuidad resuelta**: de 6% a 89% de bloques en dobles, sin ningún
+  caso que rompa la regla, y además con **menos** permanencia docente
+  (Perm^Fis −15%), porque los dobles compactan también el día del
+  profesor.
+- **160 comodines partidos = 8 por semilla = 1 por curso**: exactamente el
+  mínimo que exige el conteo de arriba.
+- **Lo que empeoró**: ~3,8 bloques sin ubicar por semilla y RLD.03 en todas
+  las semillas. Con vectores aleatorios no hay optimización; hay que ver
+  qué logra la metaheurística. Sobre RLD.03, el horario real también la
+  incumple con 8 docentes (ver P-07 en `adaptaciones_al_modelo.md`).
+- El decodificador es ~60% más lento, así que una corrida de SBOA de
+  150×40 que tomaba ~36 min tomaría ~1 h.
+
+**Variantes descartadas** (10 semillas, bloques sin ubicar / dobles
+partidos no comodín): ordenar solo por saturación, 48/63; más unidades
+primero, 40/43; comodines al final, 48/9; comodines al final + unidades,
+49/13. Priorizar el nivel de colación docente antes que los sueltos no
+cambió RLD.03 (47 vs 50 casos).
+
+**Nota**: `convertir_excel_fases.py` no escribe los parámetros nuevos (igual
+que `min_run_preferido` en §1.22): se agregaron a mano en
+`colegio_real.json`. Si se regenera la instancia desde el Excel, hay que
+volver a ponerlos.
+
+**Archivos**: `instancia.py`, `io/io_instancias.py`,
+`nucleo/construccion.py`, `nucleo/objetivo.py`,
+`Instances/colegio_real.json`, `tests/test_bloques_dobles.py` (nuevo, 25
+tests). Suite: 425 pasan.
+
+
+### 1.25 RLD.03 — colación docente obligatoria solo si sigue trabajando después de Bloque 7/8 (24-sep-2026)
+
+**Hallazgo**: tras §1.24, RLD.03 pasó a fallar en 20/20 semillas. De las
+98 fallas en 20 semillas:
+
+| Caso | Fallas |
+|---|---|
+| Hace B1–B6 seguidos (305 min) y se va a las 13:00; B7/B8 libres pero fuera de su jornada | 90 (92%) |
+| B7 y B8 con clase: falla real | 5 |
+| Otros | 3 |
+
+El código exigía la colación en Bloque 7/8 **dentro** de la jornada del
+docente (entre su primer y su último bloque activo). A quien termina en B6
+le exigía colación en una jornada que ya había terminado. 305 min supera
+Θ = 300 por solo 5 minutos. Los dobles de §1.24 lo destaparon porque dejan
+la mañana compacta; antes, los huecos cortaban la racha. El horario real
+del colegio cae en lo mismo: 4 de sus 9 casos sin colación
+(`fo_solucion_real_ingenieria_inversa.md`) son viernes, día que termina en
+B6.
+
+**Corrección de una lectura anterior**: en §1.11 se anotó que la regla del
+profesor ("si tienen clases antes y después de un bloque específico, se
+les asigna colación") era "el mismo criterio" que el código. No lo era: el
+código no miraba si había clases **después**.
+
+**Decisión del usuario**: la colación le corresponde igual, pero solo es
+obligatoria si el docente sigue trabajando después de Bloque 7/8; si sale
+antes, se marca como colación opcional.
+
+**Implementación**:
+- `completar._estado_colacion_docente` → "no" / "obligatoria" / "opcional".
+  Obligatoria = racha ≥ Θ y último bloque activo después de
+  `max(periodos_colacion_doc)`. Opcional = racha ≥ Θ, pero la jornada
+  termina antes o durante la ventana; se marca en el primer bloque libre de
+  la ventana, en `GrupoB.colacion_docente_opcional`.
+- `_colacion_requerida_y_candidato` se mantiene como envoltorio (solo
+  obligatoria).
+- La colación opcional solo se muestra ("Colación (opcional)" en
+  `vistas.py` y `exportar_excel.py`): no entra a Perm^Fis, jornada ni
+  RPE.05.
+- `construccion._sellaria_racha_sin_colacion`: un tramo que termina antes
+  de la ventana ya no es riesgo.
+
+**Resultado** (20 semillas, vectores aleatorios, con §1.24):
+
+| | Antes | Después |
+|---|---|---|
+| Semillas con RLD.03 incumplida | 20/20 | **5/20** |
+| Casos RLD.03 incumplida | 98 | **5** |
+| Colaciones obligatorias asignadas | — | 28 |
+| Colaciones opcionales marcadas | — | 93 |
+| Fitness medio | 79.110 | 69.810 |
+| Perm^Fis medio / bloques sin ubicar | 28.344 / 76 | 28.344 / 76 (sin cambio) |
+
+Ahora el único obstáculo grande para la factibilidad son los bloques sin
+ubicar de la regla de pares (~3,8 por semilla, en las 20 semillas).
+
+**Archivos**: `nucleo/completar.py`, `nucleo/construccion.py`,
+`io/vistas.py`, `io/exportar_excel.py`, `nucleo/auditoria.py`,
+`tests/test_rld03_colacion_docente.py` (7 tests nuevos; 3 existentes
+pasados a una ventana a mitad del día). Suite: 432 pasan.
+
+
+### 1.26 Primera corrida de SBOA con la regla de pares (experimento #2) y filtro de días disponibles en Nivel 1 (24-sep-2026)
+
+**Experimento #2** (SBOA, 150 iter × 40 pob, 52 min, 18.040 evaluaciones):
+fitness 37.780 = Perm^Fis **26.195** (la mejor de SBOA hasta ahora; la
+corrida previa tuvo 26.830 y el horario real 27.360) + 10.000 (1 bloque
+sin ubicar) + 1.585 blando. Colaciones, jornada y dobles partidos no
+comodín: todo en 0. **Faltó un solo bloque para ser factible.**
+
+**Causa del bloque faltante**: Nivel 1 le asignó Matemáticas de 2°A
+(7 bloques = 2+2+2+1, 4 días distintos) a Andrés Hernández, disponible solo
+Lunes, Martes y Jueves. Con él es imposible ubicar el suelto en cualquier
+vector. En el horario real la dicta Daniella Contreras (5 días).
+
+**Estancamiento**: el mejor apareció en la iteración ~30 y no mejoró en
+las 120 siguientes. Al final la población colapsó por completo
+(desviación, diversidad y entropía = 0: los 40 individuos idénticos).
+Causas probables: SBOA explota mucho alrededor del mejor, el decodificador
+tiene mesetas (muchos vectores dan el mismo horario) y la trampa de arriba
+(cambiar de docente exige mover bastante la parte del vector de Nivel 1).
+
+**Corrección** (`construccion.asignar_docentes`): antes del filtro de
+RLD.02 se descarta a los candidatos con menos días con disponibilidad que
+unidades tiene la carga (las asignaturas fuera de la lista, como sueltos,
+necesitan un día por bloque). Tiene salida de escape si nadie cumple.
+Hoy solo afecta a Andrés Hernández en Matemáticas de 1°/2° medio.
+
+**Efecto** (20 semillas, vectores aleatorios): bloques sin ubicar 76 → 69;
+semillas con RLD.03 5 → 2; dobles partidos no comodín 13 → 23; fitness
+medio 69.810 → 66.908. El vector del experimento #2, decodificado de
+nuevo, empeora (3 bloques sin ubicar) porque estaba ajustado a la
+asignación anterior: para medir el efecto real hace falta una corrida
+nueva.
+
+**Pendiente si vuelve a estancarse**: más de una semilla
+(`num_experimentos`), probar GWO/PSO, o un reinicio parcial de la
+población cuando la diversidad se acerque a 0.
+
+**Archivos**: `nucleo/construccion.py`, `tests/test_bloques_dobles.py`
+(`TestAsignacionRespetaDiasDisponibles`, 3 tests). Suite: 435 pasan.
 
 ---
 

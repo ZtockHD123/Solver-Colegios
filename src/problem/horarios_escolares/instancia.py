@@ -193,6 +193,22 @@ class Instancia:
     # RPE.05 — bloques no lectivos docentes de duración mínima preferida
     no_lectivo_min_preferido: int = 90
 
+    # Regla de bloques dobles (regla del colegio, acordada con el profesor
+    # guía el 24-sep-2026 — adaptaciones_al_modelo.md A-17). Una carga de n
+    # bloques de una asignatura de ``asignaturas_en_pares`` se construye como
+    # floor(n/2) dobles + (n mod 2) bloque suelto, cada unidad en un día
+    # distinto; un doble ocupa dos períodos de clase ADYACENTES sin recreo ni
+    # colación entre medio (``pares_consecutivos``). Las de
+    # ``asignaturas_comodin_pares`` también van en pares, pero pueden partirse
+    # en dos sueltos sin la penalización fuerte cuando no queda otra: de Lunes
+    # a Jueves cada curso tiene 9 bloques (impar), así que necesita al menos 1
+    # suelto por día, y con todo en pares solo tendría 2 por semana.
+    # ``franjas_en_pares`` aplica lo mismo a Optativa / Plan diferenciado.
+    # Vacío / False = comportamiento anterior (bloque a bloque).
+    asignaturas_en_pares: Tuple[str, ...] = ()
+    asignaturas_comodin_pares: Tuple[str, ...] = ()
+    franjas_en_pares: bool = False
+
     # ---- Helpers de dominio (evitan recalcular en cada llamada) ----
 
     def periodos_clase(self) -> List[Periodo]:
@@ -212,6 +228,18 @@ class Instancia:
     def bloques_clase(self) -> List[Tuple[str, int]]:
         """Todos los pares (dia, orden_periodo) donde SÍ se puede dictar clase."""
         return [(d, p.orden) for d in self.dias for p in self.periodos_clase()]
+
+    def pares_consecutivos(self) -> List[Tuple[int, int]]:
+        """Pares (orden_a, orden_b) de períodos de clase inmediatamente
+        seguidos — un recreo o jefatura entre medio los corta. La colación no
+        es un período propio (vive en un bloque de clase libre), así que un
+        doble que la "cruzara" es imposible por construcción: si Bloque 7 es
+        colación, Bloque 6 y Bloque 8 no son adyacentes."""
+        ordenes = sorted(self.periodos, key=lambda p: p.orden)
+        return [
+            (a.orden, b.orden) for a, b in zip(ordenes, ordenes[1:])
+            if a.tipo == "clase" and b.tipo == "clase"
+        ]
 
     def periodo_por_orden(self, orden: int) -> Periodo:
         for p in self.periodos:

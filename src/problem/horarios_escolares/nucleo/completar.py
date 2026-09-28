@@ -61,6 +61,11 @@ from problem.horarios_escolares.instancia import Instancia
 class GrupoB:
     recreo_docente: Set[Tuple[str, str, int]] = field(default_factory=set)      # (docente,dia,orden)
     colacion_docente: Set[Tuple[str, str, int]] = field(default_factory=set)    # (docente,dia,orden)
+    # Colación que le CORRESPONDE al docente (racha ≥ Θ) pero no es
+    # obligatoria porque su jornada termina antes o durante Bloque 7/8
+    # (A-19). Solo se muestra en vistas/exportes: no suma a Perm^Fis, a la
+    # jornada ni a RPE.05 — el docente ya no está en el colegio.
+    colacion_docente_opcional: Set[Tuple[str, str, int]] = field(default_factory=set)  # (docente,dia,orden)
     colacion_estudiantil: Set[Tuple[str, str, int]] = field(default_factory=set)  # (curso,dia,orden)
     docentes_sin_colacion_posible: List[Tuple[str, str]] = field(default_factory=list)  # (docente,dia) que la necesitaban y no calzó
     cursos_sin_colacion_posible: List[Tuple[str, str]] = field(default_factory=list)  # (curso,dia) que la necesitaban (RJE.02) y no calzó
@@ -85,13 +90,14 @@ def completar_grupo_b(instancia: Instancia, resultado: ResultadoConstruccion) ->
     # ---- 3. Colación docente por continuidad (RLD.03) ----
     for docente in instancia.docentes:
         for dia in instancia.dias:
-            necesita, candidato = _colacion_requerida_y_candidato(instancia, docente, dia, resultado, grupo_b)
-            if not necesita:
-                continue
-            if candidato is not None:
-                grupo_b.colacion_docente.add((docente, dia, candidato))
-            else:
-                grupo_b.docentes_sin_colacion_posible.append((docente, dia))
+            estado, candidato = _estado_colacion_docente(instancia, docente, dia, resultado, grupo_b)
+            if estado == "obligatoria":
+                if candidato is not None:
+                    grupo_b.colacion_docente.add((docente, dia, candidato))
+                else:
+                    grupo_b.docentes_sin_colacion_posible.append((docente, dia))
+            elif estado == "opcional" and candidato is not None:
+                grupo_b.colacion_docente_opcional.add((docente, dia, candidato))
 
     # ---- 5. Colación estudiantil (RJE.02) ----
     for curso, c in instancia.cursos.items():
@@ -115,7 +121,34 @@ def completar_grupo_b(instancia: Instancia, resultado: ResultadoConstruccion) ->
 
 
 def _colacion_requerida_y_candidato(instancia, docente, dia, resultado, grupo_b):
-    """RLD.03 — decisión de equipo, 22-ago-2026: ``necesita_colacion`` se
+    """(necesita, candidato) de la colación OBLIGATORIA — ver
+    ``_estado_colacion_docente``. Si la colación es solo opcional,
+    ``necesita`` es False."""
+    estado, candidato = _estado_colacion_docente(instancia, docente, dia, resultado, grupo_b)
+    if estado != "obligatoria":
+        return False, None
+    return True, candidato
+
+
+def _estado_colacion_docente(instancia, docente, dia, resultado, grupo_b):
+    """Retorna (estado, candidato) con estado en "no" | "obligatoria" |
+    "opcional".
+
+    RLD.03 — decisión del usuario, 24-sep-2026 (adaptaciones_al_modelo.md
+    A-19), alineada con la regla dada por el profesor guía en la reunión del
+    25-ago ("si tienen clases antes y después de un bloque específico, se
+    les asigna colación"): la colación le CORRESPONDE a un docente con una
+    racha continua ≥ Θ, pero solo es OBLIGATORIA si sigue trabajando
+    después de la ventana de colación (``max(periodos_colacion_doc)``,
+    Bloque 8). Si su jornada termina antes o durante la ventana, la
+    colación es "opcional": se marca igual en el primer período de la
+    ventana que tenga libre (ej. Bloque 7 para quien sale a las 13:00),
+    sin exigirla ni penalizarla. Motivo medido: con la regla de bloques
+    dobles, 90 de 98 fallas de RLD.03 eran docentes que hacen B1–B6 seguidos
+    (305 min) y se van a las 13:00 — el código les exigía colación dentro de
+    una jornada que ya había terminado.
+
+    RLD.03 — decisión de equipo, 22-ago-2026: ``necesita_colacion`` se
     determina sobre ventanas GENUINAMENTE continuas de actividad laboral
     docente (``v`` + ``B``/recreo intermedio), cortando en cualquier
     período realmente libre — no sobre el span completo
@@ -134,10 +167,9 @@ def _colacion_requerida_y_candidato(instancia, docente, dia, resultado, grupo_b)
     para TODO el día, no por ventana — así que se busca en todo el tramo
     [primer activo, último activo], igual que antes.
 
-    Retorna (necesita_colacion: bool, candidato: Optional[int]). Si
-    ninguna racha llega a Θ, ``necesita_colacion`` es False. Si alguna
-    llega y ninguno de los ``periodos_colacion_doc`` está libre ese día,
-    ``candidato`` es None.
+    Si ninguna racha llega a Θ, el estado es "no". Si la colación es
+    obligatoria y ninguno de los ``periodos_colacion_doc`` está libre dentro
+    de la jornada, ``candidato`` es None (RLD.03 incumplida).
 
     ``periodos_colacion_doc`` (Bloque 7/Bloque 8) es ESTRICTO, sin
     fallback — decisión de equipo, 25-ago-2026, corrigiendo la de
@@ -154,7 +186,7 @@ def _colacion_requerida_y_candidato(instancia, docente, dia, resultado, grupo_b)
     ordenes = [p.orden for p in instancia.periodos]
     ocupados_clase = {o for o in ordenes if (docente, dia, o) in resultado.ocupacion_docente}
     if not ocupados_clase:
-        return False, None
+        return "no", None
 
     # activo[o]: mismo criterio que construccion._tramo_si_se_agrega — un
     # recreo cuenta como actividad laboral solo si el docente ya tiene
@@ -189,13 +221,22 @@ def _colacion_requerida_y_candidato(instancia, docente, dia, resultado, grupo_b)
         for racha in rachas
     )
     if not necesita:
-        return False, None
+        return "no", None
 
     activos = [
         o for o in ordenes
         if (docente, dia, o) in resultado.ocupacion_docente or (docente, dia, o) in grupo_b.recreo_docente
     ]
     primero, ultimo = min(activos), max(activos)
+
+    if instancia.periodos_colacion_doc and ultimo <= max(instancia.periodos_colacion_doc):
+        # Su jornada termina antes o durante la ventana: le corresponde, pero
+        # no es obligatoria. Se marca en el primer período libre de la ventana.
+        opcional = next(
+            (o for o in instancia.periodos_colacion_doc if (docente, dia, o) not in resultado.ocupacion_docente),
+            None,
+        )
+        return "opcional", opcional
     rango = [o for o in ordenes if primero <= o <= ultimo]
     activos_set = set(activos)
     candidato = next(
@@ -211,4 +252,4 @@ def _colacion_requerida_y_candidato(instancia, docente, dia, resultado, grupo_b)
     # heurística de construcción, no algo que este fallback deba disimular
     # colocando la colación en un bloque que el colegio nunca usaría para
     # eso. `candidato=None` es la señal honesta de ese caso.
-    return True, candidato
+    return "obligatoria", candidato

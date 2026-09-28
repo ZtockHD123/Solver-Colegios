@@ -53,6 +53,8 @@ def _celda_docente(instancia: Instancia, docente: str, bloque: Bloque, mapa: dic
     dia, orden = bloque
     if (docente, dia, orden) in grupo_b.colacion_docente:
         return "Colación"
+    if (docente, dia, orden) in grupo_b.colacion_docente_opcional:
+        return "Colación (opcional)"
     if (docente, dia, orden) in grupo_b.recreo_docente:
         return "Recreo"
     periodo = instancia.periodo_por_orden(orden)

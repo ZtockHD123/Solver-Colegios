@@ -42,7 +42,10 @@ Estructura del archivo (ver ``Instances/he01.json`` como ejemplo mínimo;
       "dias_min_por_bloques": {"2": 1, "3": 2, "4": 2, "5": 3},
       "min_run_preferido": 2,
       "max_run_preferido": 2,
-      "no_lectivo_min_preferido": 90
+      "no_lectivo_min_preferido": 90,
+      "asignaturas_en_pares": ["Matemáticas", "Lenguaje", "Religión"],
+      "asignaturas_comodin_pares": ["Religión"],
+      "franjas_en_pares": true
     }
 
 ``disponibilidad`` de un docente se describe por LISTA de órdenes de período
@@ -159,6 +162,9 @@ def instancia_a_dict(instancia: Instancia) -> dict:
         "min_run_preferido": instancia.min_run_preferido,
         "max_run_preferido": instancia.max_run_preferido,
         "no_lectivo_min_preferido": instancia.no_lectivo_min_preferido,
+        "asignaturas_en_pares": list(instancia.asignaturas_en_pares),
+        "asignaturas_comodin_pares": list(instancia.asignaturas_comodin_pares),
+        "franjas_en_pares": instancia.franjas_en_pares,
     }
 
 
@@ -244,6 +250,9 @@ def dict_a_instancia(data: dict) -> Instancia:
         periodos_colacion_est=tuple(data.get("periodos_colacion_est", [])),
         asignaturas_alta_carga=tuple(data.get("asignaturas_alta_carga", ())),
         periodos_manana=tuple(data.get("periodos_manana", ())),
+        asignaturas_en_pares=tuple(data.get("asignaturas_en_pares", ())),
+        asignaturas_comodin_pares=tuple(data.get("asignaturas_comodin_pares", ())),
+        franjas_en_pares=bool(data.get("franjas_en_pares", False)),
     )
     # El resto de los parámetros normativos/blandos solo se pasan si están
     # presentes, para no pisar los defaults de la dataclase con None.

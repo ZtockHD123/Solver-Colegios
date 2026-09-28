@@ -48,40 +48,57 @@ def bd_con_resultado(tmp_path, monkeypatch):
     yield db_path
 
 
-def test_buscar_resultado_por_instancia(bd_con_resultado):
-    from problem.horarios_escolares.generar_horarios import buscar_resultado
+def test_buscar_resultados_por_instancia(bd_con_resultado):
+    from problem.horarios_escolares.generar_horarios import buscar_resultados
 
-    id_exp, nombre_instancia, fitness, vector = buscar_resultado(instancia_nombre="he01")
+    id_exp, nombre_instancia, fitness, vector = buscar_resultados(instancia_nombre="he01")[0]
     assert nombre_instancia == "he01"
     assert isinstance(vector, np.ndarray)
     assert vector.ndim == 1
     assert fitness is not None
 
 
-def test_buscar_resultado_por_id(bd_con_resultado):
-    from problem.horarios_escolares.generar_horarios import buscar_resultado
+def test_buscar_resultados_por_id(bd_con_resultado):
+    from problem.horarios_escolares.generar_horarios import buscar_resultados
 
-    id_exp, nombre_instancia, _fitness, _vector = buscar_resultado(instancia_nombre="he01")
-    id_exp2, nombre_instancia2, _f2, _v2 = buscar_resultado(id_experimento=id_exp)
+    id_exp, nombre_instancia, _fitness, _vector = buscar_resultados(instancia_nombre="he01")[0]
+    id_exp2, nombre_instancia2, _f2, _v2 = buscar_resultados(id_experimento=id_exp)[0]
     assert id_exp2 == id_exp
     assert nombre_instancia2 == nombre_instancia
 
 
-def test_buscar_resultado_instancia_inexistente_falla_con_mensaje_claro(bd_con_resultado):
-    from problem.horarios_escolares.generar_horarios import buscar_resultado
+def test_buscar_resultados_instancia_inexistente_falla_con_mensaje_claro(bd_con_resultado):
+    from problem.horarios_escolares.generar_horarios import buscar_resultados
 
     with pytest.raises(SystemExit, match="No encontr"):
-        buscar_resultado(instancia_nombre="instancia_que_no_existe")
+        buscar_resultados(instancia_nombre="instancia_que_no_existe")
+
+
+def test_buscar_resultados_sin_todos_retorna_solo_el_ultimo(bd_con_resultado):
+    from problem.horarios_escolares.generar_horarios import buscar_resultados
+
+    assert len(buscar_resultados(instancia_nombre="he01")) == 1
+
+
+def test_buscar_resultados_todos_retorna_lista_ordenada(bd_con_resultado):
+    from problem.horarios_escolares.generar_horarios import buscar_resultados
+
+    resultados = buscar_resultados(todos=True)
+    assert resultados
+    ids = [r[0] for r in resultados]
+    assert ids == sorted(ids)
+    for _id, _nombre, _fitness, vector in resultados:
+        assert isinstance(vector, np.ndarray)
 
 
 def test_vector_recuperado_decodifica_a_una_grilla_valida(bd_con_resultado):
     from problem.horarios_escolares.nucleo.decoder import decodificar
-    from problem.horarios_escolares.generar_horarios import buscar_resultado
+    from problem.horarios_escolares.generar_horarios import buscar_resultados
     from problem.horarios_escolares.instancia import instancia_ejemplo
     from problem.horarios_escolares.io.io_instancias import cargar_instancia_json
     from problem.horarios_escolares.familia_facil import DIR_INSTANCIAS
 
-    _id, nombre_instancia, _fitness, vector = buscar_resultado(instancia_nombre="he01")
+    _id, nombre_instancia, _fitness, vector = buscar_resultados(instancia_nombre="he01")[0]
     instancia = cargar_instancia_json(os.path.join(DIR_INSTANCIAS, f"{nombre_instancia}.json"))
 
     resultado = decodificar(instancia, vector)
@@ -91,12 +108,12 @@ def test_vector_recuperado_decodifica_a_una_grilla_valida(bd_con_resultado):
 
 def test_vista_docente_y_curso_no_estan_vacias(bd_con_resultado):
     from problem.horarios_escolares.nucleo.decoder import decodificar
-    from problem.horarios_escolares.generar_horarios import buscar_resultado
+    from problem.horarios_escolares.generar_horarios import buscar_resultados
     from problem.horarios_escolares.io.io_instancias import cargar_instancia_json
     from problem.horarios_escolares.familia_facil import DIR_INSTANCIAS
     from problem.horarios_escolares.io.vistas import vista_curso, vista_docente
 
-    _id, nombre_instancia, _fitness, vector = buscar_resultado(instancia_nombre="he01")
+    _id, nombre_instancia, _fitness, vector = buscar_resultados(instancia_nombre="he01")[0]
     instancia = cargar_instancia_json(os.path.join(DIR_INSTANCIAS, f"{nombre_instancia}.json"))
     resultado = decodificar(instancia, vector)
 

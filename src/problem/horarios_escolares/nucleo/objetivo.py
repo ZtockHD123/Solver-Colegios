@@ -11,6 +11,10 @@ Fitness = Perm^Fis (minutos de permanencia física semanal, a minimizar)
           y violaciones de jornada laboral docente (RLD.01/02/05/06)
         + penalizaciones BLANDAS ponderadas (RPE.02-05) — no afectan
           ``factible``, solo la calidad del fitness (ver rpe.py).
+        + dobles partidos de asignaturas no comodín (regla de bloques
+          dobles, A-17) — fuerte, pero no afecta ``factible``: es el
+          respaldo que evita dejar bloques sin ubicar cuando un doble no
+          cabe, igual que hace el propio colegio en unos pocos casos.
 """
 
 from dataclasses import dataclass
@@ -29,6 +33,7 @@ from problem.horarios_escolares.nucleo.rpe import calcular_penalizacion_rpe
 PENALIZACION_BLOQUE_SIN_UBICAR = 10_000
 PENALIZACION_COLACION_INCUMPLIDA = 2_000
 PENALIZACION_JORNADA_LABORAL = 3_000
+PENALIZACION_PAR_PARTIDO = 1_000
 
 
 @dataclass
@@ -43,6 +48,8 @@ class Diagnostico:
     factible: bool
     detalle_jornada: List[ViolacionJornada]
     detalle_recreo_legal: Dict[str, Tuple[float, float]]  # RLD.06 informativo — ver jornada_laboral.py
+    pares_partidos: int = 0        # dobles partidos en dos sueltos, asignaturas no comodín (A-17)
+    comodines_partidos: int = 0    # ídem, asignaturas comodín — permitido, informativo
 
 
 def _offsets_minutos(instancia: Instancia) -> Dict[int, Tuple[int, int]]:
@@ -107,7 +114,8 @@ def evaluar(instancia: Instancia, resultado: ResultadoConstruccion, grupo_b: Gru
         + PENALIZACION_COLACION_INCUMPLIDA * n_colaciones_est_incumplidas
         + PENALIZACION_JORNADA_LABORAL * len(violaciones_jornada_duras)
     )
-    fitness = perm_fis + penalizacion_dura + penalizacion_blanda
+    penalizacion_pares = PENALIZACION_PAR_PARTIDO * resultado.pares_partidos
+    fitness = perm_fis + penalizacion_dura + penalizacion_blanda + penalizacion_pares
     factible = (
         n_sin_ubicar == 0
         and n_colaciones_incumplidas == 0
@@ -126,4 +134,6 @@ def evaluar(instancia: Instancia, resultado: ResultadoConstruccion, grupo_b: Gru
         factible=factible,
         detalle_jornada=violaciones_jornada,
         detalle_recreo_legal=recreo_legal,
+        pares_partidos=resultado.pares_partidos,
+        comodines_partidos=resultado.comodines_partidos,
     )

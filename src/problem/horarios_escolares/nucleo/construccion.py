@@ -30,10 +30,20 @@ un curso con 2 secciones optativas simultáneas se vería como si tuviera
 2 clases a la vez (falso positivo de RLE.02).
 
 ``_candidatos_validos`` además evita, mientras haya alternativa, colocar un
-bloque que dejaría a un docente (RLD.03) o a un curso (RJE.02) sin ningún
-hueco para colación — Nivel 2.5 (completar.py) no puede reparar eso
-después sin romper RCP.01. Ver el docstring de ``_candidatos_validos`` para
-el detalle.
+bloque que dejaría a un docente (RLD.03) sin ningún hueco para colación —
+Nivel 2.5 (completar.py) no puede reparar eso después sin romper RCP.01.
+Ver el docstring de ``_candidatos_validos`` para el detalle. Para la
+colación ESTUDIANTIL (RJE.02) la regla es dura: nunca se ocupan todos los
+``periodos_colacion_est`` de un curso en un día que la requiere
+(``_sella_colacion_est``, adaptaciones_al_modelo.md A-18).
+
+Regla de bloques dobles (A-17): un nodo con ``unidades`` no se ubica bloque
+a bloque sino por UNIDADES — dobles en dos períodos adyacentes sin recreo
+entre medio, o sueltos — cada una en un día distinto
+(``_candidatos_unidad``). Si un doble no cabe en ningún lado, se parte en
+dos sueltos en días distintos: sin costo extra para las asignaturas
+comodín, con ``PENALIZACION_PAR_PARTIDO`` (objetivo.py) para el resto.
+Un nodo sin ``unidades`` se sigue ubicando bloque a bloque, como antes.
 """
 
 from dataclasses import dataclass, field
@@ -66,6 +76,12 @@ class Nodo:
     etiqueta: str
     secciones: Tuple[Tuple[str, str, str], ...] = ()  # (asignatura, seccion, docente) — solo franjas
     bloques_asignados: List[Tuple[str, int]] = field(default_factory=list)
+    # Regla de bloques dobles (A-17): plan de unidades a ubicar (2 = doble,
+    # 1 = suelto), cada una en un día distinto. () = bloque a bloque.
+    unidades: Tuple[int, ...] = ()
+    comodin: bool = False  # puede partir un doble en dos sueltos sin penalización fuerte
+    unidades_asignadas: List[Tuple[Tuple[str, int], ...]] = field(default_factory=list)
+    dobles_partidos: int = 0  # dobles que no cupieron y se ubicaron como dos sueltos
 
     def satisfecho(self) -> bool:
         return len(self.bloques_asignados) >= self.demanda
@@ -78,6 +94,19 @@ class ResultadoConstruccion:
     ocupacion_curso: Dict[Tuple[str, str, int], bool]      # (curso,dia,orden) -> ocupado
     ocupacion_docente: Dict[Tuple[str, str, int], str]     # (docente,dia,orden) -> etiqueta
     bloques_sin_ubicar: int
+    pares_partidos: int = 0      # dobles partidos de asignaturas NO comodín (penalizados)
+    comodines_partidos: int = 0  # dobles partidos de asignaturas comodín (permitido)
+
+
+# Cuántas ubicaciones alternativas de un vecino prueba ``_reparar_swap`` por
+# unidad antes de rendirse — acota el costo del decodificador.
+MAX_ALTERNATIVAS_SWAP = 8
+
+
+def plan_unidades(bloques: int) -> Tuple[int, ...]:
+    """Regla de bloques dobles (A-17): n bloques = floor(n/2) dobles + (n mod
+    2) suelto. Ej. 7 -> (2, 2, 2, 1): 4 días; 4 -> (2, 2): 2 días."""
+    return (2,) * (bloques // 2) + (1,) * (bloques % 2)
 
 
 # ---------------------------------------------------------------------------
@@ -128,6 +157,26 @@ def asignar_docentes(instancia: Instancia, prioridad_docente: Dict[str, float]) 
         proyectado = lectivo_comprometido_min.get(d, 0) + bloques_nuevos * minutos_por_bloque
         return proyectado <= instancia.psi_proporcion_lectiva * contractual
 
+    # Regla de bloques dobles (A-17): cada unidad de una asignatura va en un
+    # día distinto, así que su docente necesita al menos tantos días con
+    # disponibilidad como unidades tenga la carga. Caso real (experimento
+    # #2, 24-sep-2026): Andrés Hernández, disponible solo Lunes/Martes/Jueves,
+    # recibía Matemáticas de 2°A (7 bloques = 2+2+2+1 = 4 días) y el suelto
+    # quedaba sin ubicar en cualquier vector — el colegio real se la da a
+    # Daniella Contreras (5 días).
+    ordenes_clase = [p.orden for p in instancia.periodos_clase()]
+    dias_disponibles = {
+        nombre: sum(1 for dia in instancia.dias if any(doc.disponible(dia, o) for o in ordenes_clase))
+        for nombre, doc in instancia.docentes.items()
+    }
+
+    def _dias_necesarios(carga: CargaCurricular) -> int:
+        if carga.asignatura in instancia.asignaturas_en_pares:
+            return len(plan_unidades(carga.bloques_semanales))
+        if instancia.asignaturas_en_pares:
+            return carga.bloques_semanales  # fuera de la lista: sueltos en días distintos
+        return 0  # regla apagada: sin restricción de días
+
     carga_actual: Dict[str, int] = {d: 0 for d in instancia.docentes}
     orden_cargas = sorted(
         enumerate(instancia.cargas),
@@ -141,6 +190,12 @@ def asignar_docentes(instancia: Instancia, prioridad_docente: Dict[str, float]) 
             # RLE.08: la dicta el profesor jefe del curso, sin excepción.
             candidatos = (instancia.jefatura[carga.curso],)
         else:
+            # A-17: descarta a quien no tiene suficientes días disponibles —
+            # salvo que nadie los tenga (ahí queda como bloque sin ubicar).
+            necesarios = _dias_necesarios(carga)
+            con_dias = tuple(d for d in candidatos if dias_disponibles.get(d, 0) >= necesarios)
+            if con_dias:
+                candidatos = con_dias
             # RLD.02: descarta candidatos que esta carga haría superar su
             # 65% de jornada — salvo que ninguno la cumpla (limitación real
             # de dotación, no algo que Nivel 1 pueda resolver por su cuenta).
@@ -160,10 +215,23 @@ def asignar_docentes(instancia: Instancia, prioridad_docente: Dict[str, float]) 
                 lectivo_comprometido_min.get(mejor_docente, 0) + carga.bloques_semanales * minutos_por_bloque
             )
 
+        # Con la regla de bloques dobles activa, TODA asignatura regular se
+        # ubica por unidades en días distintos (ninguna puede tener 2 bloques
+        # no seguidos el mismo día): las de la lista en pares, el resto
+        # (hoy solo Consejo, 1 bloque) como sueltos.
+        en_pares = carga.asignatura in instancia.asignaturas_en_pares
+        if en_pares:
+            unidades = plan_unidades(carga.bloques_semanales)
+        elif instancia.asignaturas_en_pares:
+            unidades = (1,) * carga.bloques_semanales
+        else:
+            unidades = ()
         nodos.append(Nodo(
             id=idx, tipo="regular",
             cursos=(carga.curso,), docentes=(mejor_docente,),
             demanda=carga.bloques_semanales, etiqueta=carga.asignatura,
+            unidades=unidades,
+            comodin=en_pares and carga.asignatura in instancia.asignaturas_comodin_pares,
         ))
 
     nodos.sort(key=lambda n: n.id)
@@ -199,6 +267,7 @@ def construir_nodos_franja(instancia: Instancia, id_inicial: int) -> List[Nodo]:
             id=siguiente_id, tipo="franja",
             cursos=cursos, docentes=docentes,
             demanda=demanda, etiqueta=etiqueta, secciones=secciones,
+            unidades=plan_unidades(demanda) if instancia.franjas_en_pares else (),
         ))
         siguiente_id += 1
 
@@ -295,6 +364,11 @@ def _sellaria_racha_sin_colacion(
     duracion, tramo, ocupados_clase = _tramo_si_se_agrega(instancia, docente, dia, orden_nuevo, ocupacion_docente)
     if duracion < instancia.theta_colacion_doc_min:
         return False
+    # A-19: un tramo que termina antes de la ventana de colación no la
+    # compromete — si el docente sigue después, la ventana queda libre para
+    # su colación; si no, la colación es solo opcional.
+    if instancia.periodos_colacion_doc and max(tramo) < min(instancia.periodos_colacion_doc):
+        return False
     docente_obj = instancia.docentes.get(docente)
     hay_hueco = any(
         o in instancia.periodos_colacion_doc
@@ -313,6 +387,7 @@ def _candidatos_validos(
     ocupacion_docente: Dict[Tuple[str, str, int], str],
     bloques_fijos: set = frozenset(),
     docentes_fijos: set = frozenset(),
+    ocupacion_curso_bloque: Optional[set] = None,
 ) -> List[Tuple[str, int]]:
     """Bloques (dia,periodo) válidos para el próximo período de este nodo:
     no chocan con un vecino, TODOS sus docentes están disponibles (RLE.06),
@@ -330,6 +405,14 @@ def _candidatos_validos(
     dictar clases regulares a OTROS cursos, así que hace falta bloquearlo
     explícitamente aparte del choque de curso). Ambos precomputados una vez
     en ``colorear_dsatur``.
+
+    ``ocupacion_curso_bloque``: set de ``(curso, dia, orden)`` ya ocupados.
+    Si se entrega, se aplica RJE.02 como regla DURA: se descarta todo bloque
+    que dejaría a un curso sin ningún período de colación estudiantil libre
+    un día que la requiere (``_sella_colacion_est``). Motivo (24-sep-2026,
+    A-18): con demanda = tope (42/42), de Lunes a Jueves cada curso tiene
+    UN solo bloque de clase libre por día, y RJE.02 exige que sea el 7 o el
+    8 — ninguna preferencia lo lograba (§1.13, §1.21).
 
     Entre los que sí son válidos, ordena por preferencia en 3 niveles (0 =
     mejor) según dos riesgos que Nivel 2.5 (completar.py) no puede reparar
@@ -359,11 +442,53 @@ def _candidatos_validos(
     fue que esto necesita presión de optimización real (SBOA con
     iteraciones, no vectores aleatorios) o un rediseño mayor de la
     heurística (backtracking/lookahead), no un ajuste de pesos."""
+    niveles: Dict[int, List[Tuple[str, int]]] = {0: [], 1: [], 2: []}
+    for bloque, nivel in _clasificar_bloques(
+        instancia, nodo, ocupados_por_conflicto, ocupacion_curso_dia, ocupacion_docente,
+        bloques_fijos, docentes_fijos, ocupacion_curso_bloque,
+    ).items():
+        niveles[nivel].append(bloque)
+
+    for nivel in (0, 1, 2):
+        if niveles[nivel]:
+            return niveles[nivel]
+    return []
+
+
+def _sella_colacion_est(instancia: Instancia, cursos_obj, dia: str, ordenes_nuevos, ocupacion_curso_bloque) -> bool:
+    """RJE.02 dura (A-18): True si ocupar ``ordenes_nuevos`` ese día dejaría a
+    algún curso que requiere colación estudiantil sin ningún período de
+    ``periodos_colacion_est`` libre."""
+    if ocupacion_curso_bloque is None or not instancia.periodos_colacion_est:
+        return False
+    nuevos = set(ordenes_nuevos)
+    if not nuevos.intersection(instancia.periodos_colacion_est):
+        return False
+    for c in cursos_obj:
+        if not c.requiere_colacion_est.get(dia, False):
+            continue
+        if all(o in nuevos or (c.codigo, dia, o) in ocupacion_curso_bloque for o in instancia.periodos_colacion_est):
+            return True
+    return False
+
+
+def _clasificar_bloques(
+    instancia: Instancia,
+    nodo: Nodo,
+    ocupados_por_conflicto: set,
+    ocupacion_curso_dia: Dict[Tuple[str, str], int],
+    ocupacion_docente: Dict[Tuple[str, str, int], str],
+    bloques_fijos: set,
+    docentes_fijos: set,
+    ocupacion_curso_bloque: Optional[set],
+) -> Dict[Tuple[str, int], int]:
+    """{bloque válido: nivel de preferencia (0 = mejor)} — ver
+    ``_candidatos_validos`` para qué se considera válido y cómo se nivela."""
     docentes_nombres = [d for d in nodo.docentes if d is not None]
     docentes = [instancia.docentes.get(d) for d in docentes_nombres]
     cursos_obj = [instancia.cursos[c] for c in nodo.cursos]
 
-    niveles: Dict[int, List[Tuple[str, int]]] = {0: [], 1: [], 2: []}
+    clasificados: Dict[Tuple[str, int], int] = {}
     for dia, orden in instancia.bloques_clase():
         bloque = (dia, orden)
         if bloque in ocupados_por_conflicto:
@@ -381,6 +506,8 @@ def _candidatos_validos(
             continue
         if any((d, dia, orden) in docentes_fijos for d in docentes_nombres):
             continue
+        if _sella_colacion_est(instancia, cursos_obj, dia, (orden,), ocupacion_curso_bloque):
+            continue
 
         reservado_colacion_est = any(
             orden in instancia.periodos_colacion_est and c.requiere_colacion_est.get(dia, False)
@@ -390,13 +517,191 @@ def _candidatos_validos(
             _sellaria_racha_sin_colacion(instancia, d, dia, orden, ocupacion_docente)
             for d in docentes_nombres
         )
-        nivel = int(reservado_colacion_est) + int(riesgo_colacion_doc)
-        niveles[nivel].append(bloque)
+        clasificados[bloque] = int(reservado_colacion_est) + int(riesgo_colacion_doc)
+    return clasificados
 
-    for nivel in (0, 1, 2):
-        if niveles[nivel]:
-            return niveles[nivel]
-    return []
+
+def _candidatos_unidad(
+    instancia: Instancia,
+    nodo: Nodo,
+    tam: int,
+    ocupados_por_conflicto: set,
+    ocupacion_curso_dia: Dict[Tuple[str, str], int],
+    ocupacion_docente: Dict[Tuple[str, str, int], str],
+    bloques_fijos: set,
+    docentes_fijos: set,
+    ocupacion_curso_bloque: Optional[set],
+    solo_mejores: bool = True,
+) -> List[Tuple[Tuple[str, int], ...]]:
+    """Regla de bloques dobles (A-17): unidades candidatas de tamaño ``tam``
+    para un nodo con ``unidades``. Suelto = un bloque válido; doble = dos
+    períodos de ``instancia.pares_consecutivos()`` el mismo día, ambos
+    válidos, sin exceder el tope diario del curso y sin sellar la colación
+    estudiantil. En ambos casos, en un día que el nodo todavía no usa — así
+    ninguna asignatura queda con 2 bloques no seguidos, ni con 3, el mismo
+    día. El nivel de un doble es el peor de sus dos bloques."""
+    clasificados = _clasificar_bloques(
+        instancia, nodo, ocupados_por_conflicto, ocupacion_curso_dia, ocupacion_docente,
+        bloques_fijos, docentes_fijos, ocupacion_curso_bloque,
+    )
+    dias_usados = {unidad[0][0] for unidad in nodo.unidades_asignadas}
+    cursos_obj = [instancia.cursos[c] for c in nodo.cursos]
+    tope_fisico = len(instancia.periodos_clase())
+
+    niveles: Dict[int, list] = {0: [], 1: [], 2: []}
+    if tam == 1:
+        for bloque, nivel in clasificados.items():
+            if bloque[0] not in dias_usados:
+                niveles[nivel].append((bloque,))
+    else:
+        pares = instancia.pares_consecutivos()
+        for dia in instancia.dias:
+            if dia in dias_usados:
+                continue
+            if any(
+                ocupacion_curso_dia.get((c.codigo, dia), 0) + 2 > c.max_bloques_dia.get(dia, tope_fisico)
+                for c in cursos_obj
+            ):
+                continue
+            for o1, o2 in pares:
+                b1, b2 = (dia, o1), (dia, o2)
+                if b1 not in clasificados or b2 not in clasificados:
+                    continue
+                if _sella_colacion_est(instancia, cursos_obj, dia, (o1, o2), ocupacion_curso_bloque):
+                    continue
+                niveles[max(clasificados[b1], clasificados[b2])].append((b1, b2))
+
+    # Entre los válidos, primero los que no obligan a sueltos extra
+    # (``_sueltos_desperdiciados``), después el nivel de colación.
+    candidatos = [(u, nivel) for nivel in (0, 1, 2) for u in niveles[nivel]]
+    if not candidatos:
+        return []
+    if not solo_mejores:
+        return [u for u, _nivel in candidatos]
+    antes: Dict[Tuple[str, str], int] = {}
+    puntuados = []
+    for unidad, nivel in candidatos:
+        desperdicio = _sueltos_desperdiciados(instancia, cursos_obj, unidad, ocupacion_curso_bloque, antes)
+        puntuados.append(((desperdicio, nivel), unidad))
+    mejor = min(clave for clave, _ in puntuados)
+    return [unidad for clave, unidad in puntuados if clave == mejor]
+
+
+def _sueltos_forzados(instancia: Instancia, curso, dia: str, ocupados: set) -> int:
+    """Mínimo de bloques SUELTOS que el curso necesita ese día para completar
+    su tope, dadas las celdas que ya tiene ocupadas: lo que no alcance a
+    cubrirse con dobles (pares de ``pares_consecutivos`` libres) tiene que ir
+    suelto. Si el día requiere colación estudiantil, uno de
+    ``periodos_colacion_est`` queda libre sí o sí — se prueba cada opción y
+    se toma la mejor. Ej.: de Lunes a Jueves (tope 9) un día vacío necesita
+    1 suelto; si se pone un suelto en Bloque 1, pasa a necesitar 2 más."""
+    clase = [p.orden for p in sorted(instancia.periodos_clase(), key=lambda p: p.orden)]
+    tope = curso.max_bloques_dia.get(dia, len(clase))
+    ocupados_dia = {o for o in clase if o in ocupados}
+    faltan = tope - len(ocupados_dia)
+    if faltan <= 0:
+        return 0
+    adyacentes = set(instancia.pares_consecutivos())
+    libres = [o for o in clase if o not in ocupados_dia]
+
+    opciones = [None]
+    if curso.requiere_colacion_est.get(dia, False) and instancia.periodos_colacion_est:
+        opciones = [o for o in instancia.periodos_colacion_est if o in libres] or [None]
+
+    mejor = faltan
+    for reservado in opciones:
+        cubre_dobles = 0
+        largo = 0
+        anterior = None
+        for o in libres:
+            if o == reservado:
+                cubre_dobles += 2 * (largo // 2)
+                largo, anterior = 0, None
+                continue
+            if anterior is not None and (anterior, o) in adyacentes:
+                largo += 1
+            else:
+                cubre_dobles += 2 * (largo // 2)
+                largo = 1
+            anterior = o
+        cubre_dobles += 2 * (largo // 2)
+        mejor = min(mejor, faltan - min(cubre_dobles, 2 * (faltan // 2)))
+    return mejor
+
+
+def _sueltos_desperdiciados(instancia: Instancia, cursos_obj, unidad, ocupacion_curso_bloque, cache_antes) -> int:
+    """Cuántos sueltos EXTRA obligaría a usar esta unidad en los cursos del
+    nodo: sueltos forzados después − antes, más 1 si la unidad misma es un
+    suelto. 0 = la unidad no empeora la posibilidad de completar el día con
+    dobles (un suelto puesto donde el día igual necesitaba uno cuenta 0)."""
+    if ocupacion_curso_bloque is None:
+        return 0
+    dia = unidad[0][0]
+    nuevos = {o for _d, o in unidad}
+    total = 0
+    for c in cursos_obj:
+        ocupados = {o for (cc, dd, o) in ocupacion_curso_bloque if cc == c.codigo and dd == dia}
+        clave = (c.codigo, dia)
+        if clave not in cache_antes:
+            cache_antes[clave] = _sueltos_forzados(instancia, c, dia, ocupados)
+        despues = _sueltos_forzados(instancia, c, dia, ocupados | nuevos)
+        total += despues - cache_antes[clave] + (1 if len(unidad) == 1 else 0)
+    return total
+
+
+def _elegir_unidad(
+    candidatos: List[Tuple[Tuple[str, int], ...]],
+    docentes: Tuple[Optional[str], ...],
+    ocupacion_docente: Dict[Tuple[str, str, int], str],
+    prioridad: float,
+) -> Tuple[Tuple[str, int], ...]:
+    """Igual criterio que ``_elegir_color`` (compactación de los docentes del
+    nodo + prioridad del vector para elegir), pero sobre unidades."""
+    docentes_validos = [d for d in docentes if d is not None]
+    ordenes_por_docente_dia: Dict[Tuple[str, str], List[int]] = {}
+    if docentes_validos:
+        validos = set(docentes_validos)
+        for (d, dia, o) in ocupacion_docente:
+            if d in validos:
+                ordenes_por_docente_dia.setdefault((d, dia), []).append(o)
+
+    def score(unidad):
+        if not docentes_validos:
+            return 99
+        total = 0
+        for d in docentes_validos:
+            for dia, orden in unidad:
+                ocupados = ordenes_por_docente_dia.get((d, dia))
+                total += min(abs(orden - o) for o in ocupados) if ocupados else 99
+        return total / (len(docentes_validos) * len(unidad))
+
+    ordenados = sorted(candidatos, key=lambda u: (score(u), u[0][0], u[0][1]))
+    idx = min(len(ordenados) - 1, int(prioridad * len(ordenados)))
+    return ordenados[idx]
+
+
+def _colocar_unidad(nodo: Nodo, unidad, ocupacion_docente, ocupacion_curso_dia, ocupacion_curso_bloque) -> None:
+    for dia, orden in unidad:
+        nodo.bloques_asignados.append((dia, orden))
+        for d in nodo.docentes:
+            if d is not None:
+                ocupacion_docente[(d, dia, orden)] = nodo.etiqueta
+        for c in nodo.cursos:
+            ocupacion_curso_dia[(c, dia)] = ocupacion_curso_dia.get((c, dia), 0) + 1
+            ocupacion_curso_bloque.add((c, dia, orden))
+    nodo.unidades_asignadas.append(tuple(unidad))
+
+
+def _retirar_unidad(nodo: Nodo, unidad, ocupacion_docente, ocupacion_curso_dia, ocupacion_curso_bloque) -> None:
+    for dia, orden in unidad:
+        nodo.bloques_asignados.remove((dia, orden))
+        for d in nodo.docentes:
+            if d is not None:
+                ocupacion_docente.pop((d, dia, orden), None)
+        for c in nodo.cursos:
+            ocupacion_curso_dia[(c, dia)] -= 1
+            ocupacion_curso_bloque.discard((c, dia, orden))
+    nodo.unidades_asignadas.remove(tuple(unidad))
 
 
 def _elegir_color(
@@ -457,6 +762,24 @@ def _asignaciones_jefatura(instancia: Instancia) -> List[Tuple[str, int, str, st
             for p in periodos_jef:
                 asignaciones.append((dia, p.orden, jefe, curso))
     return asignaciones
+
+
+def _clave_orden(nodo: Nodo, saturacion: int, prioridad: float, por_unidades: bool):
+    """Clave para elegir el próximo nodo de Dsatur (se toma el MAYOR).
+
+    Sin regla de bloques dobles: grado de saturación y, a igualdad, la
+    prioridad del vector — el Dsatur de siempre.
+
+    Con la regla (A-17), antes que la saturación: primero las franjas (sus
+    dobles bloquean 4 cursos a la vez), después las asignaturas con más
+    unidades (Matemáticas 7 = 4 días distintos) y al final las comodín, que
+    son las que pueden partirse para rellenar los huecos sueltos que queden.
+    Medido sobre colegio_real (10 semillas, 24-sep-2026) contra el orden
+    solo por saturación: bloques sin ubicar 48 -> 39, dobles partidos de
+    asignaturas no comodín 63 -> 8."""
+    if not por_unidades:
+        return (saturacion, prioridad)
+    return (nodo.tipo == "franja", not nodo.comodin, len(nodo.unidades), saturacion, prioridad)
 
 
 def colorear_dsatur(
@@ -520,9 +843,14 @@ def colorear_dsatur(
     for (curso, dia), ordenes in ordenes_fijos_por_curso_dia.items():
         ocupacion_curso_dia[(curso, dia)] = ocupacion_curso_dia.get((curso, dia), 0) + len(ordenes)
 
+    # (curso,dia,orden) ocupados, al día en cada colocación y swap — lo usa la
+    # regla dura de colación estudiantil (_sella_colacion_est, A-18).
+    ocupacion_curso_bloque = set(bloques_fijos)
+
     bloques_sin_ubicar = 0
 
     pendientes = {n.id for n in nodos if n.demanda > 0}
+    por_unidades = any(n.unidades for n in nodos)
 
     while pendientes:
         def saturacion(nid):
@@ -532,16 +860,24 @@ def colorear_dsatur(
 
         nid = max(
             pendientes,
-            key=lambda i: (saturacion(i), prioridad_nodo.get(i, 0.5)),
+            key=lambda i: _clave_orden(nodos_por_id[i], saturacion(i), prioridad_nodo.get(i, 0.5), por_unidades),
         )
         nodo = nodos_por_id[nid]
 
+        if nodo.unidades:
+            bloques_sin_ubicar += _ubicar_por_unidades(
+                instancia, nodo, nodos_por_id, adj, prioridad_nodo.get(nid, 0.5),
+                ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos, ocupacion_curso_bloque,
+            )
+            pendientes.discard(nid)
+            continue
+
         while len(nodo.bloques_asignados) < nodo.demanda:
             ocupados_conflicto = _bloques_ocupados_por_vecinos(nodo, nodos_por_id, adj)
-            candidatos = _candidatos_validos(instancia, nodo, ocupados_conflicto, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos)
+            candidatos = _candidatos_validos(instancia, nodo, ocupados_conflicto, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos, ocupacion_curso_bloque)
 
             if not candidatos:
-                candidatos = _reparar_swap(instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos)
+                candidatos = _reparar_swap(instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos, ocupacion_curso_bloque)
 
             if not candidatos:
                 bloques_sin_ubicar += 1
@@ -555,6 +891,7 @@ def colorear_dsatur(
                     ocupacion_docente[(d, dia, orden)] = nodo.etiqueta
             for c in nodo.cursos:
                 ocupacion_curso_dia[(c, dia)] = ocupacion_curso_dia.get((c, dia), 0) + 1
+                ocupacion_curso_bloque.add((c, dia, orden))
 
         pendientes.discard(nid)
 
@@ -611,10 +948,48 @@ def colorear_dsatur(
         ocupacion_curso=ocupacion_curso,
         ocupacion_docente=ocupacion_docente,
         bloques_sin_ubicar=bloques_sin_ubicar,
+        pares_partidos=sum(n.dobles_partidos for n in nodos if not n.comodin),
+        comodines_partidos=sum(n.dobles_partidos for n in nodos if n.comodin),
     )
 
 
-def _reparar_swap(instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupacion_docente, bloques_fijos=frozenset(), docentes_fijos=frozenset()):
+def _ubicar_por_unidades(
+    instancia, nodo, nodos_por_id, adj, prioridad,
+    ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos, ocupacion_curso_bloque,
+) -> int:
+    """Regla de bloques dobles (A-17): ubica las ``unidades`` del nodo, dobles
+    primero. Si un doble no cabe ni tras el swap, se parte en dos sueltos en
+    días distintos (``dobles_partidos``). Retorna los bloques que quedaron sin
+    ubicar — a diferencia del camino bloque a bloque, que corta en el primer
+    fallo y cuenta 1, acá se cuenta cada bloque faltante y se sigue con las
+    unidades restantes."""
+    sin_ubicar = 0
+    pendientes = sorted(nodo.unidades, reverse=True)
+    while pendientes:
+        tam = pendientes.pop(0)
+        ocupados_conflicto = _bloques_ocupados_por_vecinos(nodo, nodos_por_id, adj)
+        candidatos = _candidatos_unidad(
+            instancia, nodo, tam, ocupados_conflicto, ocupacion_curso_dia, ocupacion_docente,
+            bloques_fijos, docentes_fijos, ocupacion_curso_bloque,
+        )
+        if not candidatos:
+            candidatos = _reparar_swap(
+                instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupacion_docente,
+                bloques_fijos, docentes_fijos, ocupacion_curso_bloque, tam=tam,
+            )
+        if not candidatos:
+            if tam == 2:
+                nodo.dobles_partidos += 1
+                pendientes = [1, 1] + pendientes
+            else:
+                sin_ubicar += tam
+            continue
+        unidad = _elegir_unidad(candidatos, nodo.docentes, ocupacion_docente, prioridad)
+        _colocar_unidad(nodo, unidad, ocupacion_docente, ocupacion_curso_dia, ocupacion_curso_bloque)
+    return sin_ubicar
+
+
+def _reparar_swap(instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupacion_docente, bloques_fijos=frozenset(), docentes_fijos=frozenset(), ocupacion_curso_bloque=None, tam=None):
     """Intenta liberar UN bloque válido moviendo un bloque ya asignado de
     algún nodo VECINO (adyacente en el grafo de conflictos: comparte docente
     -RLE.01- o comparte curso -RLE.02- con ``nodo``, ver
@@ -627,12 +1002,47 @@ def _reparar_swap(instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupa
     días disponibles ese día), la reparación nunca lo intentaba aunque el
     vecino causante sí tuviera margen para moverse. Como ``adj`` ya sólo
     contiene vecinos con un conflicto real (docente o curso), no hace falta
-    filtrar de nuevo acá — se prueba con todos."""
+    filtrar de nuevo acá — se prueba con todos.
+
+    Regla de bloques dobles (A-17): con ``tam`` (1 o 2) ``nodo`` busca una
+    unidad de ese tamaño y lo que se devuelve son unidades
+    (``_candidatos_unidad``); sin ``tam``, bloques sueltos como siempre. Un
+    vecino con ``unidades`` se mueve por unidad completa (un doble nunca se
+    separa); uno sin ``unidades``, bloque a bloque."""
+    def candidatos_de_nodo():
+        ocupados = _bloques_ocupados_por_vecinos(nodo, nodos_por_id, adj)
+        if tam is None:
+            return _candidatos_validos(instancia, nodo, ocupados, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos, ocupacion_curso_bloque)
+        return _candidatos_unidad(instancia, nodo, tam, ocupados, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos, ocupacion_curso_bloque)
+
     for otro_id in list(adj[nodo.id]):
         otro = nodos_por_id[otro_id]
+
+        if otro.unidades and ocupacion_curso_bloque is not None:
+            # Se prueba cada alternativa del vecino y se REVIERTE si no le
+            # abre espacio a ``nodo`` — el caso típico al final de la
+            # construcción: al curso le quedan huecos, pero en días que la
+            # asignatura de ``nodo`` ya usa; mover otra asignatura a ese
+            # hueco libera un día nuevo.
+            for unidad in list(otro.unidades_asignadas):
+                _retirar_unidad(otro, unidad, ocupacion_docente, ocupacion_curso_dia, ocupacion_curso_bloque)
+                ocupados_otro = _bloques_ocupados_por_vecinos(otro, nodos_por_id, adj)
+                alternativas = [
+                    u for u in _candidatos_unidad(instancia, otro, len(unidad), ocupados_otro, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos, ocupacion_curso_bloque, solo_mejores=False)
+                    if u != tuple(unidad)
+                ]
+                for alternativa in alternativas[:MAX_ALTERNATIVAS_SWAP]:
+                    _colocar_unidad(otro, alternativa, ocupacion_docente, ocupacion_curso_dia, ocupacion_curso_bloque)
+                    candidatos = candidatos_de_nodo()
+                    if candidatos:
+                        return candidatos
+                    _retirar_unidad(otro, alternativa, ocupacion_docente, ocupacion_curso_dia, ocupacion_curso_bloque)
+                _colocar_unidad(otro, unidad, ocupacion_docente, ocupacion_curso_dia, ocupacion_curso_bloque)
+            continue
+
         for bloque in list(otro.bloques_asignados):
             ocupados_otro = _bloques_ocupados_por_vecinos(otro, nodos_por_id, adj)
-            alternativos = _candidatos_validos(instancia, otro, ocupados_otro, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos)
+            alternativos = _candidatos_validos(instancia, otro, ocupados_otro, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos, ocupacion_curso_bloque)
             alternativos = [b for b in alternativos if b != bloque]
             if alternativos:
                 otro.bloques_asignados.remove(bloque)
@@ -641,8 +1051,10 @@ def _reparar_swap(instancia, nodo, nodos_por_id, adj, ocupacion_curso_dia, ocupa
                 for c in otro.cursos:
                     ocupacion_curso_dia[(c, bloque[0])] -= 1
                     ocupacion_curso_dia[(c, nuevo[0])] = ocupacion_curso_dia.get((c, nuevo[0]), 0) + 1
-                ocupados_conflicto = _bloques_ocupados_por_vecinos(nodo, nodos_por_id, adj)
-                candidatos = _candidatos_validos(instancia, nodo, ocupados_conflicto, ocupacion_curso_dia, ocupacion_docente, bloques_fijos, docentes_fijos)
+                    if ocupacion_curso_bloque is not None:
+                        ocupacion_curso_bloque.discard((c, bloque[0], bloque[1]))
+                        ocupacion_curso_bloque.add((c, nuevo[0], nuevo[1]))
+                candidatos = candidatos_de_nodo()
                 if candidatos:
                     return candidatos
     return []

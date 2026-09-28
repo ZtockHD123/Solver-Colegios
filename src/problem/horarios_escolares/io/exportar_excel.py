@@ -45,6 +45,8 @@ def _clasificar_celda_docente(instancia: Instancia, docente: str, bloque: Bloque
     dia, orden = bloque
     if (docente, dia, orden) in grupo_b.colacion_docente:
         return "Colación", "colacion"
+    if (docente, dia, orden) in grupo_b.colacion_docente_opcional:
+        return "Colación (opcional)", "colacion"
     if (docente, dia, orden) in grupo_b.recreo_docente:
         return "Recreo", "recreo"
     periodo = instancia.periodo_por_orden(orden)
